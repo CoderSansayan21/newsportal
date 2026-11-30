@@ -18,11 +18,11 @@ const links = [
 ];
 
 export default function AdminLayout({ title, children }) {
-    const { auth, appName, url } = usePage().props;
-    const current = usePage().url;
+    const page = usePage();
+    const { auth, appName, flash } = page.props;
     const [open, setOpen] = useState(false);
 
-    const isActive = (href) => (href === '/admin' ? current === href : current.startsWith(href));
+    const isActive = (href) => (href === '/admin' ? page.url === href : page.url.startsWith(href));
 
     return (
         <div className="min-h-screen bg-gray-100 md:flex">
@@ -41,7 +41,7 @@ export default function AdminLayout({ title, children }) {
                 </nav>
             </aside>
 
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
                 <header className="flex items-center justify-between border-b bg-white px-4 py-3">
                     <div className="flex items-center gap-3">
                         <button
@@ -51,7 +51,7 @@ export default function AdminLayout({ title, children }) {
                             aria-expanded={open}
                             onClick={() => setOpen((v) => !v)}
                         >
-                            <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                            <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" />
                             </svg>
                         </button>
@@ -65,7 +65,15 @@ export default function AdminLayout({ title, children }) {
                         </Link>
                     </div>
                 </header>
-                <main className="p-4 md:p-6">{children}</main>
+
+                <main className="p-4 md:p-6">
+                    {flash?.success && (
+                        <div role="status" className="mb-4 rounded bg-green-100 px-4 py-3 text-green-800">
+                            {flash.success}
+                        </div>
+                    )}
+                    {children}
+                </main>
             </div>
         </div>
     );

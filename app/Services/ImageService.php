@@ -20,8 +20,8 @@ class ImageService
         $path = $directory.'/'.Str::uuid().'.webp';
         $source = $file->getRealPath();
 
-        $full = Image::read($source)->scaleDown(width: $maxWidth)->toWebp(80);
-        $thumb = Image::read($source)->cover(400, 225)->toWebp(75);
+        $full = Image::decode($source)->scaleDown(width: $maxWidth)->encodeUsingFileExtension('webp', quality: 80);
+        $thumb = Image::decode($source)->cover(400, 225)->encodeUsingFileExtension('webp', quality: 75);
 
         Storage::disk(self::DISK)->put($path, (string) $full);
         Storage::disk(self::DISK)->put(self::thumbPath($path), (string) $thumb);
