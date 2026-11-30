@@ -81,3 +81,12 @@ T01-T13: setup, migrations, models, factories/seeders, layouts, ArticleService, 
 
 ## Definition of done
 Admin publishes article -> shows on home -> category -> details -> search; works on mobile; `pint` clean; `php artisan test` green.
+
+## Public site rules (T18-T23)
+- Pages in resources/js/Pages/Public using PublicLayout; props are resource-shaped arrays (id, title, slug, excerpt, thumb_url, image_url, category, author, published_at), never whole models.
+- Only Article::published() content is ever public; draft and scheduled must never appear (404 on details).
+- Eager load relations (no N+1). SEO-friendly slug URLs.
+- Mobile-first (375/768/1024/1440), no horizontal scroll, touch targets >= 44px, visible focus, alt text, lazy images with width/height or aspect-ratio.
+
+## Task protocol
+After each task: run ./vendor/bin/pint and php artisan test, fix failures, update docs/PROGRESS.md, then STOP and report in under 15 lines (files changed, how to verify in the browser, suggested commit message). Never run git commands. Wait for "next".

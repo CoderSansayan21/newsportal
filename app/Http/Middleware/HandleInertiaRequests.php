@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -22,6 +24,12 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'categories' => Cache::remember(
+                'public.categories',
+                now()->addMinutes(5),
+                fn () => Category::query()->orderBy('name')->get(['id', 'name', 'slug'])->toArray(),
+            ),
+            // Category management is not implemented yet; the short cache TTL keeps navigation current.
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
             ],
