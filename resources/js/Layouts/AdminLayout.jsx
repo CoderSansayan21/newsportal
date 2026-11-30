@@ -1,0 +1,72 @@
+import { useState } from 'react';
+import { Link, usePage } from '@inertiajs/react';
+
+const links = [
+    ['Dashboard', '/admin'],
+    ['Articles', '/admin/articles'],
+    ['Categories', '/admin/categories'],
+    ['Tags', '/admin/tags'],
+    ['Authors', '/admin/authors'],
+    ['Comments', '/admin/comments'],
+    ['Gallery', '/admin/gallery'],
+    ['Videos', '/admin/videos'],
+    ['Banners', '/admin/banners'],
+    ['Users', '/admin/users'],
+    ['Messages', '/admin/messages'],
+    ['Pages & FAQ', '/admin/pages'],
+    ['Settings', '/admin/settings'],
+];
+
+export default function AdminLayout({ title, children }) {
+    const { auth, appName, url } = usePage().props;
+    const current = usePage().url;
+    const [open, setOpen] = useState(false);
+
+    const isActive = (href) => (href === '/admin' ? current === href : current.startsWith(href));
+
+    return (
+        <div className="min-h-screen bg-gray-100 md:flex">
+            <aside className={`${open ? 'block' : 'hidden'} w-full bg-gray-900 text-gray-200 md:block md:w-60`}>
+                <div className="px-4 py-4 text-lg font-bold text-white">{appName} Admin</div>
+                <nav aria-label="Admin" className="pb-4">
+                    {links.map(([label, href]) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            className={`block px-4 py-3 text-sm hover:bg-gray-800 ${isActive(href) ? 'bg-gray-800 font-semibold text-white' : ''}`}
+                        >
+                            {label}
+                        </Link>
+                    ))}
+                </nav>
+            </aside>
+
+            <div className="flex-1">
+                <header className="flex items-center justify-between border-b bg-white px-4 py-3">
+                    <div className="flex items-center gap-3">
+                        <button
+                            type="button"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded md:hidden"
+                            aria-label="Toggle admin menu"
+                            aria-expanded={open}
+                            onClick={() => setOpen((v) => !v)}
+                        >
+                            <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+                        <h1 className="text-lg font-semibold">{title}</h1>
+                    </div>
+                    <div className="flex items-center gap-4 text-sm">
+                        <span className="hidden sm:inline">{auth?.user?.name}</span>
+                        <Link href="/" className="hover:underline">View site</Link>
+                        <Link href={route('logout')} method="post" as="button" className="hover:underline">
+                            Logout
+                        </Link>
+                    </div>
+                </header>
+                <main className="p-4 md:p-6">{children}</main>
+            </div>
+        </div>
+    );
+}
