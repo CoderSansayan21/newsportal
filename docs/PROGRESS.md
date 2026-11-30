@@ -24,3 +24,11 @@
 - Added homepage feature coverage for empty state, visibility filtering, matching sections, category omission, inactive banners, and bounded queries.
 - Browser verification: start php artisan serve and npm run dev, open /, verify seeded content at 375/768/1024/1440px, then test an empty database.
 - ./vendor/bin/pint: passed. npm run build: passed. php artisan test: passed (37 tests, 102 assertions).
+## T19 — TrendingService and view counting
+- Status: complete
+- Added cached TrendingService trending() (recent daily-view aggregate) and popular() (all-time article views), both published-only and resource-shaped.
+- Added atomic daily upsert plus article view increment with per-article session de-duplication, draft/scheduled protection, and date rollover support.
+- Replaced T18 temporary views ordering in HomePageService with TrendingService injection; homepage props remain unchanged.
+- Added coverage for ordering/window/ties, popular ordering, cache-safe tests, session de-duplication, rollover, visibility, and homepage integration.
+- Browser verification: run php artisan serve and npm run dev, open /, confirm Trending and Popular lists; view data can be seeded in article_daily_views and articles.views.
+- ./vendor/bin/pint: passed. php artisan test: passed (45 tests, 131 assertions).

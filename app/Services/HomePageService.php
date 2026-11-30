@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class HomePageService
 {
+    public function __construct(private TrendingService $trending) {}
+
     public function data(): array
     {
         $published = $this->articleQuery()
@@ -66,17 +68,13 @@ class HomePageService
                 'position' => $banner->position,
             ]);
 
-        $trending = $published->sortByDesc('views')->take(5);
-        $popular = $published->sortByDesc('views')->take(5);
-
         return [
             'breaking' => $breaking->map(fn (Article $article) => $this->article($article))->values()->all(),
             'hero' => $hero ? $this->article($hero, image: true) : null,
             'featured' => $featured->skip(1)->map(fn (Article $article) => $this->article($article))->values()->all(),
             'latest' => $latest->map(fn (Article $article) => $this->article($article))->values()->all(),
-            // T19 will replace this temporary views ordering with TrendingService.
-            'trending' => $trending->map(fn (Article $article) => $this->article($article))->values()->all(),
-            'popular' => $popular->map(fn (Article $article) => $this->article($article))->values()->all(),
+            'trending' => $this->trending->trending(),
+            'popular' => $this->trending->popular(),
             'categoryBlocks' => $categoryBlocks,
             'banners' => [
                 'top' => $banners->where('position', 'top')->values()->all(),
