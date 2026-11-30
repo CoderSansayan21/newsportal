@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\ArticleStatus;
+use App\Services\ImageService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -63,6 +65,16 @@ class Article extends Model
     public function favouritedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'favourites')->withTimestamps();
+    }
+
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(fn () => ImageService::url($this->image));
+    }
+
+    protected function thumbUrl(): Attribute
+    {
+        return Attribute::get(fn () => ImageService::url($this->image, thumb: true));
     }
 
     /** Public ku theriyum articles: published + publish time vandhadhu. */
