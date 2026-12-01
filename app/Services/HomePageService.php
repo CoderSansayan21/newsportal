@@ -9,7 +9,10 @@ use Illuminate\Database\Eloquent\Builder;
 
 class HomePageService
 {
-    public function __construct(private TrendingService $trending) {}
+    public function __construct(
+        private TrendingService $trending,
+        private ArticleCardMapper $cards,
+    ) {}
 
     public function data(): array
     {
@@ -49,7 +52,7 @@ class HomePageService
                 'articles' => $categoryArticles
                     ->get($category->id, collect())
                     ->take(4)
-                    ->map(fn (Article $article) => $this->article($article))
+                    ->map(fn (Article $article) => $this->cards->map($article))
                     ->values()
                     ->all(),
             ])
@@ -69,10 +72,10 @@ class HomePageService
             ]);
 
         return [
-            'breaking' => $breaking->map(fn (Article $article) => $this->article($article))->values()->all(),
-            'hero' => $hero ? $this->article($hero, image: true) : null,
-            'featured' => $featured->skip(1)->map(fn (Article $article) => $this->article($article))->values()->all(),
-            'latest' => $latest->map(fn (Article $article) => $this->article($article))->values()->all(),
+            'breaking' => $breaking->map(fn (Article $article) => $this->cards->map($article))->values()->all(),
+            'hero' => $hero ? $this->cards->map($hero, image: true) : null,
+            'featured' => $featured->skip(1)->map(fn (Article $article) => $this->cards->map($article))->values()->all(),
+            'latest' => $latest->map(fn (Article $article) => $this->cards->map($article))->values()->all(),
             'trending' => $this->trending->trending(),
             'popular' => $this->trending->popular(),
             'categoryBlocks' => $categoryBlocks,
@@ -106,27 +109,5 @@ class HomePageService
                 'published_at',
                 'views',
             ]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function article(Article $article, bool $image = false): array
-    {
-        return [
-            'id' => $article->id,
-            'title' => $article->title,
-            'slug' => $article->slug,
-            'excerpt' => $article->excerpt,
-            'thumb_url' => $article->thumb_url,
-            'image_url' => $image ? $article->image_url : null,
-            'category' => [
-                'name' => $article->category->name,
-                'slug' => $article->category->slug,
-            ],
-            'author' => $article->author->name,
-            'published_at' => $article->published_at?->toIso8601String(),
-            'views' => $article->views,
-        ];
     }
 }

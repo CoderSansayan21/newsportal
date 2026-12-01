@@ -21,7 +21,7 @@ export default function Article({ article, related = [], meta_description, site_
             <div className="grid min-w-0 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
                 <article className="min-w-0 max-w-[75ch] space-y-8">
                     <header className="space-y-4">
-                        {article.category && <span className="inline-flex min-h-11 items-center text-sm font-semibold uppercase tracking-wide text-indigo-700">{article.category.name}</span>}
+                        {article.category && <Link href={route('category.show', article.category.slug)} className="inline-flex min-h-11 items-center text-sm font-semibold uppercase tracking-wide text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">{article.category.name}</Link>}
                         <h1 className="break-words text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{article.title}</h1>
                         {article.excerpt && <p className="break-words text-xl leading-relaxed text-gray-600">{article.excerpt}</p>}
                         <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-gray-500">

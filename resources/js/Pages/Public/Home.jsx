@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import ArticleCard from '@/Components/ArticleCard';
 import PublicLayout from '@/Layouts/PublicLayout';
 import SectionHeading from '@/Components/SectionHeading';
@@ -36,9 +36,9 @@ export default function Home({
                             <ul className="flex min-w-max gap-8">
                                 {breaking.map((article) => (
                                     <li key={article.id} className="max-w-xs">
-                                        <a href={`/news/${article.slug}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-red-900 hover:underline focus:outline-none focus:ring-2 focus:ring-red-700">
+                                        <Link href={route('news.show', article.slug)} className="inline-flex min-h-11 items-center text-sm font-semibold text-red-900 hover:underline focus:outline-none focus:ring-2 focus:ring-red-700">
                                             {article.title}
-                                        </a>
+                                        </Link>
                                     </li>
                                 ))}
                             </ul>
@@ -78,7 +78,7 @@ export default function Home({
 
                                 {categoryBlocks.map((block) => (
                                     <section key={block.category.slug} aria-labelledby={`category-${block.category.slug}`}>
-                                        <SectionHeading href={`/category/${block.category.slug}`}>
+                                        <SectionHeading href={route('category.show', block.category.slug)}>
                                             <span id={`category-${block.category.slug}`}>{block.category.name}</span>
                                         </SectionHeading>
                                         <div className="grid gap-5 sm:grid-cols-2">

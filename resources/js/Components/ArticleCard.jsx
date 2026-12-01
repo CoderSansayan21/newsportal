@@ -32,7 +32,7 @@ export default function ArticleCard({ article, variant = 'default' }) {
                 <div className="space-y-3 p-5">
                     <CategoryLink article={article} />
                     <h2 className="text-2xl font-bold leading-tight sm:text-3xl">
-                        <Link href={`/news/${article.slug}`} className="focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <Link href={route('news.show', article.slug)} className="focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             {article.title}
                         </Link>
                     </h2>
@@ -50,7 +50,7 @@ export default function ArticleCard({ article, variant = 'default' }) {
                 <div className="min-w-0 space-y-1">
                     <CategoryLink article={article} />
                     <h3 className="line-clamp-3 font-semibold leading-snug">
-                        <Link href={`/news/${article.slug}`} className="focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <Link href={route('news.show', article.slug)} className="focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             {article.title}
                         </Link>
                     </h3>
@@ -66,7 +66,7 @@ export default function ArticleCard({ article, variant = 'default' }) {
             <div className="space-y-2 p-4">
                 <CategoryLink article={article} />
                 <h3 className="text-lg font-semibold leading-snug">
-                    <Link href={`/news/${article.slug}`} className="focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <Link href={route('news.show', article.slug)} className="focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         {article.title}
                     </Link>
                 </h3>
@@ -95,13 +95,11 @@ function CardImage({ article, imageUrl, compact = false }) {
 }
 
 function CategoryLink({ article }) {
-    if (!article.category?.href) {
-        return <span className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-wide text-indigo-700">{article.category?.name}</span>;
-    }
+    if (!article.category) return null;
 
     return (
         <Link
-            href={article.category.href}
+            href={route('category.show', article.category.slug)}
             className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-wide text-indigo-700 hover:text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
         >
             {article.category.name}

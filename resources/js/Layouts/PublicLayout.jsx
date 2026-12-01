@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 
 const navLinks = [
-    { label: 'Home', href: '/' },
-    { label: 'Latest', href: '/latest' },
-    { label: 'Trending', href: '/trending' },
-    { label: 'Breaking', href: '/breaking' },
+    { label: 'Home', route: 'home' },
+    { label: 'Latest', route: 'latest' },
+    { label: 'Trending', route: 'trending' },
+    { label: 'Breaking', route: 'breaking' },
     { label: 'Videos', href: '/videos' },
     { label: 'Gallery', href: '/gallery' },
 ];
@@ -45,7 +45,7 @@ export default function PublicLayout({ children }) {
 
                     <nav className="hidden items-center gap-5 md:flex" aria-label="Main">
                         {navLinks.map((l) => (
-                            <Link key={l.href} href={l.href} className="text-sm font-medium hover:text-indigo-700">
+                            <Link key={l.route || l.href} href={l.route ? route(l.route) : l.href} className="text-sm font-medium hover:text-indigo-700">
                                 {l.label}
                             </Link>
                         ))}
@@ -90,7 +90,7 @@ export default function PublicLayout({ children }) {
                         <ul className="mx-auto flex max-w-6xl gap-4 overflow-x-auto px-4 py-2 text-sm">
                             {categories.map((c) => (
                                 <li key={c.id} className="shrink-0">
-                                    <Link href={`/category/${c.slug}`} className="hover:text-indigo-700">
+                                    <Link href={route('category.show', c.slug)} className="hover:text-indigo-700">
                                         {c.name}
                                     </Link>
                                 </li>
@@ -102,7 +102,7 @@ export default function PublicLayout({ children }) {
                 {menuOpen && (
                     <nav className="border-t bg-white px-4 py-2 md:hidden" aria-label="Mobile">
                         {navLinks.map((l) => (
-                            <Link key={l.href} href={l.href} className="block py-3 text-base">
+                            <Link key={l.route || l.href} href={l.route ? route(l.route) : l.href} className="block py-3 text-base">
                                 {l.label}
                             </Link>
                         ))}

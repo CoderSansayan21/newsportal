@@ -10,6 +10,8 @@ class TrendingService
 {
     private const CACHE_TTL = 180;
 
+    public function __construct(private ArticleCardMapper $cards) {}
+
     public function trending(int $limit = 5, int $days = 7): array
     {
         if ($limit < 1 || $days < 1) {
@@ -53,7 +55,7 @@ class TrendingService
                     ->latest('articles.id')
                     ->limit($limit)
                     ->get()
-                    ->map(fn (Article $article) => $this->article($article))
+                    ->map(fn (Article $article) => $this->cards->map($article))
                     ->values()
                     ->all();
             },
@@ -91,7 +93,7 @@ class TrendingService
                 ->latest('id')
                 ->limit($limit)
                 ->get()
-                ->map(fn (Article $article) => $this->article($article))
+                ->map(fn (Article $article) => $this->cards->map($article))
                 ->values()
                 ->all(),
         );
@@ -126,27 +128,5 @@ class TrendingService
         });
 
         $session->put('viewed_articles', [...$viewedArticles, $articleId]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function article(Article $article): array
-    {
-        return [
-            'id' => $article->id,
-            'title' => $article->title,
-            'slug' => $article->slug,
-            'excerpt' => $article->excerpt,
-            'thumb_url' => $article->thumb_url,
-            'image_url' => null,
-            'category' => [
-                'name' => $article->category->name,
-                'slug' => $article->category->slug,
-            ],
-            'author' => $article->author->name,
-            'published_at' => $article->published_at?->toIso8601String(),
-            'views' => $article->views,
-        ];
     }
 }

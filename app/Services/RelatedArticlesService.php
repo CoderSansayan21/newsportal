@@ -7,6 +7,8 @@ use Illuminate\Support\Collection;
 
 class RelatedArticlesService
 {
+    public function __construct(private ArticleCardMapper $cards) {}
+
     /**
      * @return array<int, array<string, mixed>>
      */
@@ -72,7 +74,7 @@ class RelatedArticlesService
         }
 
         return $ranked->take($limit)
-            ->map(fn (Article $related): array => $this->card($related))
+            ->map(fn (Article $related): array => $this->cards->map($related))
             ->values()
             ->all();
     }
@@ -107,28 +109,6 @@ class RelatedArticlesService
         return [
             'id', 'category_id', 'author_id', 'title', 'slug', 'excerpt',
             'image', 'published_at', 'views',
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function card(Article $article): array
-    {
-        return [
-            'id' => $article->id,
-            'title' => $article->title,
-            'slug' => $article->slug,
-            'excerpt' => $article->excerpt,
-            'thumb_url' => $article->thumb_url,
-            'image_url' => null,
-            'category' => [
-                'name' => $article->category->name,
-                'slug' => $article->category->slug,
-            ],
-            'author' => $article->author?->name,
-            'published_at' => $article->published_at?->toIso8601String(),
-            'views' => $article->views,
         ];
     }
 }

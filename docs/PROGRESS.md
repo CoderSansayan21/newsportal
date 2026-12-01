@@ -41,3 +41,12 @@
 - Added T20 feature coverage for visibility, props/media, related ranking/fallbacks, view counting, HEAD behavior, and bounded query count.
 - Browser verification: run `php artisan serve` and `npm run dev`, open a seeded `/news/{slug}` at 375/768/1024/1440px, verify metadata, author, date/time, tags, Markdown, gallery lightbox focus/Esc, videos, and related cards; check a draft/scheduled slug returns 404.
 - ./vendor/bin/pint: passed. npm run build: passed. php artisan test: passed (50 tests, 184 assertions).
+## T21 — Listing pages
+- Status: complete
+- Added published-only Latest News, category, Breaking News, and seven-day Trending News routes using one shared `ListingController`, `ArticleListingService`, and `Public/Listing` page.
+- Latest, category, and breaking listings use stable `cursorPaginate` ordering by `published_at` then `id` at 12 items per page; malformed or tampered cursors reset to the first page. Trending uses a fixed top-20 `TrendingService` result and therefore has no pagination.
+- Added reusable CursorPagination controls, empty-state home link, responsive 1/2/3-column card grid, per-page Head/meta descriptions, and named Ziggy routes for public navigation, card/detail categories, home category blocks, and article links.
+- Extracted shared ArticleCardMapper and reused it in HomePageService, TrendingService, RelatedArticlesService, and ArticleListingService to avoid duplicate card shaping.
+- Added T21 feature coverage for published-only filtering, category isolation/404/empty state, breaking filtering, trending order, cursor next/reset behavior, and bounded queries.
+- Browser verification: run `php artisan serve` and `npm run dev`, open `/latest`, `/breaking`, `/trending`, and `/category/{slug}` at 375/768/1024/1440px; verify card links, category/nav links, Next/Previous cursor navigation, empty category state, and a malformed `?cursor=` returning page one.
+- ./vendor/bin/pint: passed. npm run build: passed. php artisan test: passed (55 tests, 283 assertions).
