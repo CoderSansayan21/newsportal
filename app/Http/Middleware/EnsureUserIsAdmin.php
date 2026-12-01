@@ -12,7 +12,11 @@ class EnsureUserIsAdmin
     {
         $user = $request->user();
 
-        abort_unless($user && $user->isAdmin() && $user->is_active, 403);
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
+        abort_unless($user->isAdmin() && $user->is_active, 403);
 
         return $next($request);
     }

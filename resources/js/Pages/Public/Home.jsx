@@ -135,7 +135,7 @@ function Banner({ banner }) {
     );
 
     return banner.link ? (
-        <a href={banner.link} target="_blank" rel="noopener noreferrer" className="block focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <a href={banner.link} target="_blank" rel={banner.external ? 'noopener noreferrer sponsored' : 'noopener noreferrer'} className="block focus:outline-none focus:ring-2 focus:ring-indigo-500">
             {image}
         </a>
     ) : image;

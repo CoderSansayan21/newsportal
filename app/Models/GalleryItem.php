@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class GalleryItem extends Model
 {
-    protected $fillable = ['article_id', 'title', 'image', 'caption'];
+    protected $fillable = ['article_id', 'title', 'image', 'caption', 'sort_order'];
 
     public function article(): BelongsTo
     {

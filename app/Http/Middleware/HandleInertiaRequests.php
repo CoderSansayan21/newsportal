@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\CommentStatus;
 use App\Models\Category;
+use App\Models\Comment;
 use App\Models\ContactMessage;
 use App\Services\PageService;
 use App\Services\SettingService;
@@ -38,6 +40,9 @@ class HandleInertiaRequests extends Middleware
             'pages' => $this->pages->published(),
             'unreadMessages' => fn () => $request->user()?->isAdmin()
                 ? ContactMessage::where('is_read', false)->count()
+                : 0,
+            'pendingComments' => fn () => $request->user()?->isAdmin()
+                ? Comment::where('status', CommentStatus::Pending->value)->count()
                 : 0,
             // Category management is not implemented yet; the short cache TTL keeps navigation current.
             'flash' => [

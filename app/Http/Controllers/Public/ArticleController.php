@@ -24,8 +24,8 @@ class ArticleController extends Controller
                 'category:id,name,slug',
                 'author:id,name,bio,photo',
                 'tags:id,name',
-                'images:id,article_id,title,image,caption',
-                'videos:id,article_id,title,youtube_id',
+                'images' => fn ($query) => $query->select('id', 'article_id', 'title', 'image', 'caption')->orderBy('sort_order')->orderBy('id'),
+                'videos' => fn ($query) => $query->active()->select('id', 'article_id', 'title', 'youtube_id')->orderBy('id'),
                 'comments' => fn ($query) => $query->approved()
                     ->select('id', 'article_id', 'user_id', 'body', 'created_at')
                     ->with('user:id,name'),

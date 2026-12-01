@@ -21,7 +21,7 @@ const links = [
 
 export default function AdminLayout({ title, children }) {
     const page = usePage();
-    const { auth, site, flash, unreadMessages = 0 } = page.props;
+    const { auth, site, flash, unreadMessages = 0, pendingComments = 0 } = page.props;
     const [open, setOpen] = useState(false);
 
     const isActive = (href) => (href === '/admin' ? page.url === href : page.url.startsWith(href));
@@ -37,7 +37,7 @@ export default function AdminLayout({ title, children }) {
                             href={href}
                             className={`block px-4 py-3 text-sm hover:bg-gray-800 ${isActive(href) ? 'bg-gray-800 font-semibold text-white' : ''}`}
                         >
-                            {label}{label === 'Messages' && unreadMessages > 0 && <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-xs text-white">{unreadMessages}</span>}
+                            {label}{label === 'Messages' && unreadMessages > 0 && <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-xs text-white">{unreadMessages}</span>}{label === 'Comments' && pendingComments > 0 && <span className="ml-2 rounded-full bg-yellow-500 px-2 py-0.5 text-xs text-white">{pendingComments}</span>}
                         </Link>
                     ))}
                 </nav>

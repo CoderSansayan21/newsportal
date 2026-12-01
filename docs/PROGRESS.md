@@ -89,3 +89,13 @@
 - Added T25 feature coverage for settings authorization/cache sharing, page visibility/slugs/footer invalidation, FAQ ordering/CRUD, contact validation/honeypot/admin handling, and subscriber search/delete/export.
 - Verification: run `npm run build`, `./vendor/bin/pint`, and Pest with testing SQLite (`87 tests, 533 assertions`); manually check `/page/about`, `/faq`, `/contact`, admin pages/FAQs/settings/messages/subscribers, footer links, and responsive widths 375/768/1024/1440px.
 
+## T26 — Admin operations
+
+- Status: complete
+- Added admin comment moderation with status/search filters, approve/reject/delete, bulk actions, pending sidebar badge, and published-visibility updates.
+- Added safe user management with active/role filters, explicit role/active writes, self/last-active-admin protection, cascade deletion verification, and existing-session deactivation logout middleware.
+- Added banner CRUD with ImageService cleanup, date-window `active()` scope, placement/sort fields, video CRUD with strict YouTube ID parsing, and gallery CRUD with image thumbnails/cleanup.
+- Replaced dashboard counts with short-TTL cached stats for publication states, views, users, subscribers, comments, messages, top articles, and recent activity.
+- Added T26 feature coverage: 17 tests, 109 assertions; full feature suite passes at 97 tests and 619 assertions.
+- Verification: run `npm run build`, `./vendor/bin/pint`, and Pest with testing SQLite; manually check admin comments/users/banners/videos/gallery/dashboard plus public banners, article videos/gallery at 375/768/1024/1440px.
+

@@ -33,4 +33,9 @@ class Comment extends Model
     {
         return $query->where('status', CommentStatus::Approved->value);
     }
+
+    public function scopePending(Builder $query): Builder
+    {
+        return $query->where('status', CommentStatus::Pending->value);
+    }
 }

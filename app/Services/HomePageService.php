@@ -60,14 +60,16 @@ class HomePageService
             ->all();
 
         $banners = Banner::query()
-            ->where('is_active', true)
+            ->active()
             ->whereIn('position', ['top', 'sidebar'])
+            ->orderBy('sort_order')
             ->get(['id', 'title', 'image', 'link', 'position'])
             ->map(fn (Banner $banner) => [
                 'id' => $banner->id,
                 'title' => $banner->title,
                 'image_url' => ImageService::url($banner->image),
                 'link' => $banner->link,
+                'external' => filled($banner->link) && ! str_starts_with($banner->link, url('/')),
                 'position' => $banner->position,
             ]);
 

@@ -5,13 +5,15 @@ const cards = [
     ['Total articles', 'articles'],
     ['Published', 'published'],
     ['Drafts', 'drafts'],
+    ['Scheduled', 'scheduled'],
+    ['Total views', 'views'],
     ['Pending comments', 'pending_comments'],
     ['Users', 'users'],
     ['Subscribers', 'subscribers'],
     ['Unread messages', 'unread_messages'],
 ];
 
-export default function Dashboard({ stats, topArticles, recentComments }) {
+export default function Dashboard({ stats, topArticles, recentComments, recentMessages }) {
     return (
         <AdminLayout title="Dashboard">
             <Head title="Admin Dashboard" />
@@ -49,6 +51,13 @@ export default function Dashboard({ stats, topArticles, recentComments }) {
                                 </p>
                             </li>
                         ))}
+                    </ul>
+                </section>
+
+                <section className="rounded-lg bg-white p-4 shadow-sm">
+                    <h2 className="mb-3 font-semibold">Latest messages</h2>
+                    <ul className="divide-y">
+                        {recentMessages.map((message) => <li key={message.id} className="py-2 text-sm"><p className="font-medium">{message.subject || 'Message'}</p><p className="text-gray-500">{message.name} · {message.is_read ? 'Read' : 'Unread'}</p></li>)}
                     </ul>
                 </section>
             </div>

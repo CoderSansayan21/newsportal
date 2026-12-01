@@ -1,12 +1,17 @@
 <?php
 
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\CommentController as AdminCommentController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
+use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SubscriberController as AdminSubscriberController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\ArticleController as PublicArticleController;
 use App\Http\Controllers\Public\CommentController;
@@ -55,6 +60,17 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::resource('articles', ArticleController::class)->except('show');
+    Route::get('comments', [AdminCommentController::class, 'index'])->name('comments.index');
+    Route::post('comments/bulk', [AdminCommentController::class, 'bulk'])->name('comments.bulk');
+    Route::post('comments/{comment}/approve', [AdminCommentController::class, 'approve'])->name('comments.approve');
+    Route::post('comments/{comment}/reject', [AdminCommentController::class, 'reject'])->name('comments.reject');
+    Route::delete('comments/{comment}', [AdminCommentController::class, 'destroy'])->name('comments.destroy');
+    Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::put('users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+    Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+    Route::resource('banners', BannerController::class)->except('show');
+    Route::resource('videos', VideoController::class)->except('show');
+    Route::resource('gallery', GalleryController::class)->except('show');
     Route::resource('pages', AdminPageController::class)->except('show');
     Route::resource('faqs', AdminFaqController::class)->except('show');
     Route::get('messages', [ContactMessageController::class, 'index'])->name('messages.index');
