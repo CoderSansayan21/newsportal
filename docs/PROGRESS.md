@@ -50,3 +50,13 @@
 - Added T21 feature coverage for published-only filtering, category isolation/404/empty state, breaking filtering, trending order, cursor next/reset behavior, and bounded queries.
 - Browser verification: run `php artisan serve` and `npm run dev`, open `/latest`, `/breaking`, `/trending`, and `/category/{slug}` at 375/768/1024/1440px; verify card links, category/nav links, Next/Previous cursor navigation, empty category state, and a malformed `?cursor=` returning page one.
 - ./vendor/bin/pint: passed. npm run build: passed. php artisan test: passed (55 tests, 283 assertions).
+## T22 — News search
+- Status: complete
+- Added throttled published-only `/search?q=` with normalized terms, empty-term prompt, escaped SQLite LIKE fallback requiring every word, title-first ranking, simple pagination, invalid/out-of-range page reset, and shared ArticleCardMapper props.
+- Added MySQL/MariaDB FULLTEXT MATCH/AGAINST ranking with title boost, short-token fallback, and LIKE fallback when FULLTEXT has no rows; SQLite tests cover the fallback branch, while the FULLTEXT branch requires MySQL/MariaDB verification.
+- Added dedicated Search page with escaped term display, noindex metadata, result messaging, latest-news empty-state link, and responsive ArticleCard grid.
+- Updated PublicLayout desktop/mobile search forms with labels, submit buttons, named search route navigation, and persisted term after navigation.
+- Added T22 coverage for empty/no-query behavior, title/excerpt/body matching, multi-word AND matching, visibility, special/injection-like input, long/unicode terms, pagination reset, and throttling.
+- Browser verification: run `php artisan serve` and `npm run dev`, search from desktop and the mobile menu using normal, empty, multi-word, Unicode, wildcard, and SQL-looking terms; verify `/search` noindex metadata, result navigation, draft exclusion, and 429 throttling. On MySQL/MariaDB, verify MATCH ranking and short/stopword fallback against the existing FULLTEXT index.
+- ./vendor/bin/pint: passed. npm run build: passed. php artisan test: passed (61 tests, 313 assertions).
+- Follow-up: fixed MySQL 1064 errors by omitting the unsupported `ESCAPE` clause on MySQL/MariaDB and retaining explicit `ESCAPE '\\'` only for other drivers; LIKE bindings now escape backslash before `%` and `_`. Focused SQL-shape and literal-character tests added.

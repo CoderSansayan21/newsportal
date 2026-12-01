@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 
 const navLinks = [
@@ -19,13 +19,15 @@ const footerLinks = [
 ];
 
 export default function PublicLayout({ children }) {
-    const { auth, appName, categories = [] } = usePage().props;
+    const { auth, appName, categories = [], term: searchTerm = '' } = usePage().props;
     const [menuOpen, setMenuOpen] = useState(false);
     const [query, setQuery] = useState('');
 
+    useEffect(() => setQuery(searchTerm), [searchTerm]);
+
     const submitSearch = (e) => {
         e.preventDefault();
-        if (query.trim()) router.get('/search', { q: query.trim() });
+        router.get(route('search'), { q: query.trim() }, { preserveScroll: false });
     };
 
     return (
@@ -52,8 +54,10 @@ export default function PublicLayout({ children }) {
                     </nav>
 
                     <div className="flex items-center gap-3">
-                        <form onSubmit={submitSearch} role="search" className="hidden sm:block">
+                        <form onSubmit={submitSearch} role="search" className="hidden items-end gap-2 sm:flex">
+                            <label htmlFor="desktop-search" className="sr-only">Search news</label>
                             <input
+                                id="desktop-search"
                                 type="search"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
@@ -61,6 +65,7 @@ export default function PublicLayout({ children }) {
                                 aria-label="Search news"
                                 className="w-44 rounded-md border-gray-300 text-sm"
                             />
+                            <button type="submit" className="inline-flex min-h-11 items-center rounded-md bg-indigo-700 px-3 text-sm font-semibold text-white hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">Search</button>
                         </form>
                         {auth?.user ? (
                             <Link href="/account/favourites" className="text-sm font-medium">
@@ -101,6 +106,11 @@ export default function PublicLayout({ children }) {
 
                 {menuOpen && (
                     <nav className="border-t bg-white px-4 py-2 md:hidden" aria-label="Mobile">
+                        <form onSubmit={submitSearch} role="search" className="flex gap-2 py-2">
+                            <label htmlFor="mobile-search" className="sr-only">Search news</label>
+                            <input id="mobile-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search news..." className="min-w-0 flex-1 rounded-md border-gray-300" />
+                            <button type="submit" className="inline-flex min-h-11 items-center rounded-md bg-indigo-700 px-3 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">Search</button>
+                        </form>
                         {navLinks.map((l) => (
                             <Link key={l.route || l.href} href={l.route ? route(l.route) : l.href} className="block py-3 text-base">
                                 {l.label}
