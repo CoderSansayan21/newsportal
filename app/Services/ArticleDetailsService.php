@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class ArticleDetailsService
 {
-    public function __construct(private RelatedArticlesService $relatedArticles) {}
+    public function __construct(private RelatedArticlesService $relatedArticles, private SettingService $settings) {}
 
     /**
      * @return array<string, mixed>
@@ -67,7 +67,7 @@ class ArticleDetailsService
             'isFavourited' => $user?->favourites()->whereKey($article->id)->exists() ?? false,
             'related' => $this->relatedArticles->for($article),
             'meta_description' => $description,
-            'site_name' => config('app.name'),
+            'site_name' => $this->settings->site()['name'],
         ];
     }
 }

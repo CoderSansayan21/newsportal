@@ -80,3 +80,12 @@
 - Added feature coverage for registration/login, inactive users, comments, published visibility, favourites, newsletter validation/duplicates, and details-page props.
 - Verification: run `npm run build`; run Pest with the testing SQLite environment (`78 tests, 421 assertions`); run `./vendor/bin/pint` in a writable checkout; manually check auth, article comments/favourites/sharing, `/account/favourites`, and the footer newsletter at 375/768/1024/1440px.
 
+## T25 — Content pages, FAQ, contact, and settings
+
+- Status: complete
+- Added allow-listed cached site settings with transactional updates/cache invalidation, shared `site` props, dynamic site naming, social/contact/footer data, and admin settings form.
+- Added published Markdown pages with cached footer links, unique slugs, admin CRUD, active ordered FAQ accordion and admin CRUD, plus public contact form with validation, honeypot protection, throttling, and settings-backed contact details.
+- Added admin contact-message inbox with unread-first ordering, read-on-view, delete, unread sidebar badge, and paginated/searchable subscriber management with streamed formula-safe CSV export.
+- Added T25 feature coverage for settings authorization/cache sharing, page visibility/slugs/footer invalidation, FAQ ordering/CRUD, contact validation/honeypot/admin handling, and subscriber search/delete/export.
+- Verification: run `npm run build`, `./vendor/bin/pint`, and Pest with testing SQLite (`87 tests, 533 assertions`); manually check `/page/about`, `/faq`, `/contact`, admin pages/FAQs/settings/messages/subscribers, footer links, and responsive widths 375/768/1024/1440px.
+

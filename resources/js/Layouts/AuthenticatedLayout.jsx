@@ -6,7 +6,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 export default function AuthenticatedLayout({ header, children }) {
-    const { auth, appName } = usePage().props;
+    const { auth, site } = usePage().props;
     const user = auth.user;
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
@@ -21,7 +21,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             <div className="flex shrink-0 items-center">
                                 <Link href="/">
                                     <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800" />
-                                    <span className="ms-2 hidden text-sm font-semibold text-gray-800 sm:inline">{appName}</span>
+                                    <span className="ms-2 hidden text-sm font-semibold text-gray-800 sm:inline">{site?.name}</span>
                                 </Link>
                             </div>
 

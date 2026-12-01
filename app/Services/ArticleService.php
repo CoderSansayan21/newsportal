@@ -7,12 +7,11 @@ use App\Models\Article;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Throwable;
 
 class ArticleService
 {
-    public function __construct(private ImageService $images) {}
+    public function __construct(private ImageService $images, private UniqueSlugService $slugs) {}
 
     /**
      * Article + tags oru transaction la save. Slug collision na retry.
@@ -29,7 +28,7 @@ class ArticleService
                 fn () => DB::transaction(function () use ($data, $path) {
                     $article = Article::create([
                         ...$this->attributes($data),
-                        'slug' => $this->uniqueSlug($data['title']),
+                        'slug' => $this->slugs->make($data['title'], Article::class, 'article'),
                         'image' => $path,
                     ]);
 
@@ -85,24 +84,7 @@ class ArticleService
     /** `base`, `base-2`, `base-3`... Oru query la taken slugs paathu next free slug. */
     public function uniqueSlug(string $title): string
     {
-        $base = Str::slug($title) ?: 'article';
-
-        $taken = Article::query()
-            ->where('slug', $base)
-            ->orWhere('slug', 'like', $base.'-%')
-            ->pluck('slug')
-            ->all();
-
-        if (! in_array($base, $taken, true)) {
-            return $base;
-        }
-
-        $n = 2;
-        while (in_array("$base-$n", $taken, true)) {
-            $n++;
-        }
-
-        return "$base-$n";
+        return $this->slugs->make($title, Article::class, 'article');
     }
 
     private function attributes(array $data): array

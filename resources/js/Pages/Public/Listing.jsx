@@ -4,12 +4,12 @@ import CursorPagination from '@/Components/CursorPagination';
 import PublicLayout from '@/Layouts/PublicLayout';
 
 export default function Listing({ title, description, seoTitle = title, articles = { items: [], links: {} } }) {
-    const { appName } = usePage().props;
+    const { site } = usePage().props;
     const items = articles.items || [];
 
     return (
         <PublicLayout>
-            <Head title={`${seoTitle} | ${appName}`}>
+            <Head title={`${seoTitle} | ${site?.name}`}>
                 <meta name="description" content={description} />
             </Head>
 

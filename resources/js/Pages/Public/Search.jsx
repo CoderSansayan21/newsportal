@@ -4,14 +4,14 @@ import CursorPagination from '@/Components/CursorPagination';
 import PublicLayout from '@/Layouts/PublicLayout';
 
 export default function Search({ term = '', searched = false, articles = { items: [], links: {} }, resultCount = null }) {
-    const { appName } = usePage().props;
+    const { site } = usePage().props;
     const items = articles.items || [];
     const title = searched ? `Search results for "${term}"` : 'Search';
 
     return (
         <PublicLayout>
-            <Head title={`${title} | ${appName}`}>
-                <meta name="description" content="Search published news from Ellsiax News." />
+            <Head title={`${title} | ${site?.name}`}>
+                <meta name="description" content="Search published news from the site." />
                 <meta name="robots" content="noindex" />
             </Head>
 

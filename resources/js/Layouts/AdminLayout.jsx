@@ -13,13 +13,15 @@ const links = [
     ['Banners', '/admin/banners'],
     ['Users', '/admin/users'],
     ['Messages', '/admin/messages'],
-    ['Pages & FAQ', '/admin/pages'],
+    ['Pages', '/admin/pages'],
+    ['FAQs', '/admin/faqs'],
     ['Settings', '/admin/settings'],
+    ['Subscribers', '/admin/subscribers'],
 ];
 
 export default function AdminLayout({ title, children }) {
     const page = usePage();
-    const { auth, appName, flash } = page.props;
+    const { auth, site, flash, unreadMessages = 0 } = page.props;
     const [open, setOpen] = useState(false);
 
     const isActive = (href) => (href === '/admin' ? page.url === href : page.url.startsWith(href));
@@ -27,7 +29,7 @@ export default function AdminLayout({ title, children }) {
     return (
         <div className="min-h-screen bg-gray-100 md:flex">
             <aside className={`${open ? 'block' : 'hidden'} w-full bg-gray-900 text-gray-200 md:block md:w-60`}>
-                <div className="px-4 py-4 text-lg font-bold text-white">{appName} Admin</div>
+                <div className="px-4 py-4 text-lg font-bold text-white">{site?.name} Admin</div>
                 <nav aria-label="Admin" className="pb-4">
                     {links.map(([label, href]) => (
                         <Link
@@ -35,7 +37,7 @@ export default function AdminLayout({ title, children }) {
                             href={href}
                             className={`block px-4 py-3 text-sm hover:bg-gray-800 ${isActive(href) ? 'bg-gray-800 font-semibold text-white' : ''}`}
                         >
-                            {label}
+                            {label}{label === 'Messages' && unreadMessages > 0 && <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-xs text-white">{unreadMessages}</span>}
                         </Link>
                     ))}
                 </nav>

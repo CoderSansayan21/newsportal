@@ -3,6 +3,9 @@
 namespace App\Http\Middleware;
 
 use App\Models\Category;
+use App\Models\ContactMessage;
+use App\Services\PageService;
+use App\Services\SettingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
@@ -10,6 +13,8 @@ use Inertia\Middleware;
 class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
+
+    public function __construct(private SettingService $settings, private PageService $pages) {}
 
     public function version(Request $request): ?string
     {
@@ -20,7 +25,8 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'appName' => config('app.name'),
+            'site' => $this->settings->site(),
+            'appName' => $this->settings->site()['name'],
             'auth' => [
                 'user' => $request->user(),
             ],
@@ -29,6 +35,10 @@ class HandleInertiaRequests extends Middleware
                 now()->addMinutes(5),
                 fn () => Category::query()->orderBy('name')->get(['id', 'name', 'slug'])->toArray(),
             ),
+            'pages' => $this->pages->published(),
+            'unreadMessages' => fn () => $request->user()?->isAdmin()
+                ? ContactMessage::where('is_read', false)->count()
+                : 0,
             // Category management is not implemented yet; the short cache TTL keeps navigation current.
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

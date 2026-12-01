@@ -14,13 +14,17 @@ class SiteSeeder extends Seeder
         $settings = [
             'site_name' => 'Ellsiax News',
             'site_tagline' => 'Lead the world through knowledge',
+            'site_description' => 'Fast, accurate stories from your community and beyond.',
             'contact_email' => 'info@example.com',
             'contact_phone' => '+94 77 000 0000',
             'contact_address' => 'Jaffna, Sri Lanka',
             'facebook_url' => 'https://facebook.com',
             'x_url' => 'https://x.com',
             'youtube_url' => 'https://youtube.com',
-            'ga_measurement_id' => '',
+            'instagram_url' => 'https://instagram.com',
+            'google_analytics_id' => '',
+            'recaptcha_site_key' => '',
+            'footer_text' => '',
         ];
 
         foreach ($settings as $key => $value) {
@@ -34,7 +38,7 @@ class SiteSeeder extends Seeder
         ];
 
         foreach ($pages as $slug => [$title, $content]) {
-            Page::updateOrCreate(['slug' => $slug], ['title' => $title, 'content' => $content]);
+            Page::updateOrCreate(['slug' => $slug], ['title' => $title, 'content' => $content, 'is_published' => true]);
         }
 
         $faqs = [
@@ -46,7 +50,7 @@ class SiteSeeder extends Seeder
         ];
 
         foreach ($faqs as $order => [$question, $answer]) {
-            Faq::create(['question' => $question, 'answer' => $answer, 'sort_order' => $order]);
+            Faq::create(['question' => $question, 'answer' => $answer, 'sort_order' => $order, 'is_active' => true]);
         }
     }
 }

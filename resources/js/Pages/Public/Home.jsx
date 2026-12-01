@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import ArticleCard from '@/Components/ArticleCard';
 import PublicLayout from '@/Layouts/PublicLayout';
 import SectionHeading from '@/Components/SectionHeading';
@@ -13,12 +13,13 @@ export default function Home({
     categoryBlocks = [],
     banners = { top: [], sidebar: [] },
 }) {
+    const { site } = usePage().props;
     const hasArticles = Boolean(hero);
 
     return (
         <PublicLayout>
             <Head title="Home">
-                <meta name="description" content="Read the latest local, business, technology, sports and culture news from Ellsiax News." />
+                <meta name="description" content={site?.description || 'Read the latest news from the site.'} />
             </Head>
 
             <div className="space-y-10">

@@ -14,7 +14,7 @@ class ListingController extends Controller
     {
         return Inertia::render('Public/Listing', [
             'title' => 'Latest News',
-            'description' => 'The newest published stories from Ellsiax News.',
+            'description' => 'The newest published stories from the site.',
             'seoTitle' => 'Latest News',
             'articles' => $listings->latest(),
         ]);
@@ -24,7 +24,7 @@ class ListingController extends Controller
     {
         return Inertia::render('Public/Listing', [
             'title' => $category->name,
-            'description' => 'The latest published '.$category->name.' news from Ellsiax News.',
+            'description' => 'The latest published '.$category->name.' news from the site.',
             'seoTitle' => $category->name.' News',
             'category' => [
                 'name' => $category->name,
@@ -38,7 +38,7 @@ class ListingController extends Controller
     {
         return Inertia::render('Public/Listing', [
             'title' => 'Breaking News',
-            'description' => 'The latest breaking stories from Ellsiax News.',
+            'description' => 'The latest breaking stories from the site.',
             'seoTitle' => 'Breaking News',
             'articles' => $listings->breaking(),
         ]);

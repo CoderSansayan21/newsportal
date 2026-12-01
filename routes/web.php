@@ -1,15 +1,23 @@
 <?php
 
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FaqController as AdminFaqController;
+use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\SubscriberController as AdminSubscriberController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\ArticleController as PublicArticleController;
 use App\Http\Controllers\Public\CommentController;
+use App\Http\Controllers\Public\ContactController;
+use App\Http\Controllers\Public\FaqController;
 use App\Http\Controllers\Public\FavouriteController;
 use App\Http\Controllers\Public\FavouriteIndexController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\ListingController;
 use App\Http\Controllers\Public\NewsletterController;
+use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\SearchController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +29,10 @@ Route::get('/category/{category:slug}', [ListingController::class, 'category'])-
 Route::get('/breaking', [ListingController::class, 'breaking'])->name('breaking');
 Route::get('/trending', [ListingController::class, 'trending'])->name('trending');
 Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
+Route::get('/page/{page:slug}', [PageController::class, 'show'])->name('page.show');
+Route::get('/faq', FaqController::class)->name('faq');
+Route::get('/contact', [ContactController::class, 'create'])->name('contact.create');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.subscribe');
 
 Route::post('/news/{article:slug}/comments', [CommentController::class, 'store'])
@@ -43,6 +55,16 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::resource('articles', ArticleController::class)->except('show');
+    Route::resource('pages', AdminPageController::class)->except('show');
+    Route::resource('faqs', AdminFaqController::class)->except('show');
+    Route::get('messages', [ContactMessageController::class, 'index'])->name('messages.index');
+    Route::get('messages/{message}', [ContactMessageController::class, 'show'])->name('messages.show');
+    Route::delete('messages/{message}', [ContactMessageController::class, 'destroy'])->name('messages.destroy');
+    Route::get('subscribers', [AdminSubscriberController::class, 'index'])->name('subscribers.index');
+    Route::get('subscribers/export', [AdminSubscriberController::class, 'export'])->name('subscribers.export');
+    Route::delete('subscribers/{subscriber}', [AdminSubscriberController::class, 'destroy'])->name('subscribers.destroy');
+    Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
 });
 
 require __DIR__.'/auth.php';

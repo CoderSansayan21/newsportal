@@ -9,7 +9,7 @@ const navLinks = [
 ];
 
 export default function PublicLayout({ children }) {
-    const { auth, appName, categories = [], term: searchTerm = '', flash = {} } = usePage().props;
+    const { auth, site, categories = [], pages = [], term: searchTerm = '', flash = {} } = usePage().props;
     const [menuOpen, setMenuOpen] = useState(false);
     const [accountOpen, setAccountOpen] = useState(false);
     const [query, setQuery] = useState('');
@@ -44,7 +44,7 @@ export default function PublicLayout({ children }) {
             <header className="sticky top-0 z-40 border-b bg-white">
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
                     <Link href={route('home')} className="text-xl font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                        {appName}
+                        {site?.name}
                     </Link>
 
                     <nav className="hidden items-center gap-5 md:flex" aria-label="Main">
@@ -121,7 +121,7 @@ export default function PublicLayout({ children }) {
 
             <footer className="border-t bg-white">
                 <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 text-sm sm:flex-row sm:items-start sm:justify-between">
-                    <p>&copy; {new Date().getFullYear()} {appName}</p>
+                    <div className="space-y-2"><p>&copy; {new Date().getFullYear()} {site?.name}</p>{site?.footer_text && <p className="max-w-sm text-gray-600">{site.footer_text}</p>}<nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Footer"><Link href={route('faq')} className="underline focus:outline-none focus:ring-2 focus:ring-indigo-500">FAQ</Link><Link href={route('contact.create')} className="underline focus:outline-none focus:ring-2 focus:ring-indigo-500">Contact</Link>{pages.map((page) => <Link key={page.id} href={route('page.show', page.slug)} className="underline focus:outline-none focus:ring-2 focus:ring-indigo-500">{page.title}</Link>)}</nav></div>
                     <form onSubmit={submitNewsletter} className="w-full max-w-sm space-y-2">
                         <label htmlFor="newsletter-email" className="font-semibold">Get the latest news</label>
                         <div className="flex gap-2"><input id="newsletter-email" type="email" value={newsletter.data.email} onChange={(e) => newsletter.setData('email', e.target.value)} placeholder="you@example.com" className="min-w-0 flex-1 rounded-md border-gray-300" required /><button type="submit" disabled={newsletter.processing} className="min-h-11 rounded-md bg-indigo-700 px-3 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">Subscribe</button></div>
