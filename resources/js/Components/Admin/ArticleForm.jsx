@@ -4,6 +4,7 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
+import ImageDropzone from '@/Components/ImageDropzone';
 
 const fieldClass = 'mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm';
 const fieldNames = [
@@ -24,6 +25,11 @@ const fieldNames = [
 export default function ArticleForm({ article = null, categories, authors, tags }) {
     const isEdit = Boolean(article);
     const [serverError, setServerError] = useState('');
+    const [categoryOptions, setCategoryOptions] = useState(categories);
+    const [authorOptions, setAuthorOptions] = useState(authors);
+    const [tagOptions, setTagOptions] = useState(tags);
+    const [tagSearch, setTagSearch] = useState('');
+    const [quick, setQuick] = useState(null);
 
     const { data, setData, post, transform, processing, errors } = useForm({
         title: article?.title ?? '',
@@ -38,6 +44,7 @@ export default function ArticleForm({ article = null, categories, authors, tags 
         on_homepage: article?.on_homepage ?? true,
         tag_ids: article?.tag_ids ?? [],
         image: null,
+        remove_image: false,
     });
 
     const toggleTag = (id) =>
@@ -105,18 +112,18 @@ export default function ArticleForm({ article = null, categories, authors, tags 
             <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                     <InputLabel htmlFor="category_id" value="Category" />
-                    <select id="category_id" className={fieldClass} value={data.category_id} onChange={(e) => setData('category_id', e.target.value)}>
+                    <div className="flex gap-2"><select id="category_id" className={fieldClass} value={data.category_id} onChange={(e) => setData('category_id', e.target.value)}>
                         <option value="">Select category</option>
-                        {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                    </select>
+                        {categoryOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select><button type="button" className="min-h-11 whitespace-nowrap rounded border px-2 text-xs" onClick={() => setQuick('category')}>+ New</button></div>
                     <InputError message={errors.category_id} className="mt-1" />
                 </div>
                 <div>
                     <InputLabel htmlFor="author_id" value="Author" />
-                    <select id="author_id" className={fieldClass} value={data.author_id} onChange={(e) => setData('author_id', e.target.value)}>
+                    <div className="flex gap-2"><select id="author_id" className={fieldClass} value={data.author_id} onChange={(e) => setData('author_id', e.target.value)}>
                         <option value="">Select author</option>
-                        {authors.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-                    </select>
+                        {authorOptions.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                    </select><button type="button" className="min-h-11 whitespace-nowrap rounded border px-2 text-xs" onClick={() => setQuick('author')}>+ New</button></div>
                     <InputError message={errors.author_id} className="mt-1" />
                 </div>
                 <div>
@@ -137,14 +144,9 @@ export default function ArticleForm({ article = null, categories, authors, tags 
 
             <fieldset>
                 <legend className="text-sm font-medium text-gray-700">Tags</legend>
-                <div className="mt-2 flex flex-wrap gap-3">
-                    {tags.map((t) => (
-                        <label key={t.id} className="flex items-center gap-2 text-sm">
-                            <input type="checkbox" checked={data.tag_ids.includes(t.id)} onChange={() => toggleTag(t.id)} className="rounded border-gray-300" />
-                            {t.name}
-                        </label>
-                    ))}
-                </div>
+                <div className="mt-2 flex flex-wrap gap-2">{data.tag_ids.map((id) => { const tag = tagOptions.find((t) => Number(t.id) === Number(id)); return tag && <span key={tag.id} className="rounded-full bg-indigo-100 px-3 py-1 text-sm">{tag.name}<button type="button" aria-label={`Remove ${tag.name}`} className="ml-2" onClick={() => toggleTag(tag.id)}>×</button></span>; })}</div>
+                <input aria-label="Search tags" value={tagSearch} onChange={(e) => setTagSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && tagSearch.trim() && !tagOptions.some((t) => t.name.toLowerCase() === tagSearch.trim().toLowerCase())) { e.preventDefault(); setQuick('tag'); } }} placeholder="Search or press Enter to create a tag" className="mt-2 block w-full rounded-md border-gray-300 text-sm" />
+                <div className="mt-2 flex max-h-32 flex-wrap gap-2 overflow-y-auto">{tagOptions.filter((t) => t.name.toLowerCase().includes(tagSearch.toLowerCase()) && !data.tag_ids.includes(t.id)).map((t) => <button type="button" key={t.id} className="rounded border px-2 py-1 text-sm" onClick={() => toggleTag(t.id)}>{t.name}</button>)}</div>
                 <InputError message={errors.tag_ids} className="mt-1" />
             </fieldset>
 
@@ -163,17 +165,20 @@ export default function ArticleForm({ article = null, categories, authors, tags 
 
             <div>
                 <InputLabel htmlFor="image" value="Cover image (JPG, PNG, WebP, max 5 MB)" />
-                {article?.thumb_url && !data.image && (
-                    <img src={article.thumb_url} alt="Current cover" className="mt-2 h-24 rounded object-cover" />
-                )}
-                <input id="image" type="file" accept="image/jpeg,image/png,image/webp" className="mt-2 block w-full text-sm" onChange={(e) => setData('image', e.target.files[0] ?? null)} />
-                <InputError message={errors.image} className="mt-1" />
+                <ImageDropzone id="image" value={data.image} currentUrl={article?.thumb_url} onChange={(file) => setData('image', file)} onRemoveCurrent={() => setData('remove_image', true)} error={errors.image} />
             </div>
 
             <div className="flex items-center gap-4">
                 <PrimaryButton disabled={processing}>{isEdit ? 'Save changes' : 'Create article'}</PrimaryButton>
                 <Link href={route('admin.articles.index')} className="text-sm text-gray-600 hover:underline">Cancel</Link>
             </div>
+            {quick && <QuickAdd type={quick} initial={quick === 'tag' ? tagSearch : ''} close={() => setQuick(null)} onCreated={(record) => { if (quick === 'category') { setCategoryOptions((items) => [...items, record]); setData('category_id', record.id); } if (quick === 'author') { setAuthorOptions((items) => [...items, record]); setData('author_id', record.id); } if (quick === 'tag') { setTagOptions((items) => [...items, record]); setData('tag_ids', [...data.tag_ids, record.id]); setTagSearch(''); } setQuick(null); }} />}
         </form>
     );
+}
+
+function QuickAdd({ type, initial, close, onCreated }) {
+    const [name, setName] = useState(initial); const [error, setError] = useState(''); const [saving, setSaving] = useState(false);
+    const submit = async (e) => { e.preventDefault(); setSaving(true); setError(''); const response = await fetch(route(`admin.${type}s.quick`), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-XSRF-TOKEN': decodeURIComponent(document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='))?.split('=')[1] ?? '') }, body: JSON.stringify({ name }) }); const json = await response.json(); setSaving(false); if (!response.ok) return setError(json.errors?.name?.[0] ?? 'Could not create this item.'); onCreated(json[type]); };
+    return <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="quick-title"><form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-lg bg-white p-5 shadow-xl"><h2 id="quick-title" className="text-lg font-semibold">New {type}</h2><input autoFocus value={name} onChange={(e) => setName(e.target.value)} aria-label={`${type} name`} className="block min-h-11 w-full rounded border-gray-300" />{error && <p role="alert" className="text-sm text-red-600">{error}</p>}<div className="flex justify-end gap-2"><button type="button" className="min-h-11 px-3" onClick={close}>Cancel</button><button disabled={saving} className="min-h-11 rounded bg-indigo-700 px-4 text-white">Create</button></div></form></div>;
 }

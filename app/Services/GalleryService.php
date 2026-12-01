@@ -25,9 +25,9 @@ class GalleryService
     public function update(GalleryItem $item, array $data, ?UploadedFile $image = null): GalleryItem
     {
         $old = $item->image;
-        $path = $image ? $this->images->store($image, 'gallery') : $old;
+        $path = $image ? $this->images->store($image, 'gallery') : (($data['remove_image'] ?? false) ? null : $old);
         DB::transaction(fn () => $item->update([...$data, 'image' => $path]));
-        if ($image) {
+        if ($old !== $path) {
             $this->images->delete($old);
         }
 

@@ -35,7 +35,7 @@ class HandleInertiaRequests extends Middleware
             'categories' => Cache::remember(
                 'public.categories',
                 now()->addMinutes(5),
-                fn () => Category::query()->orderBy('name')->get(['id', 'name', 'slug'])->toArray(),
+                fn () => Category::query()->active()->orderBy('name')->get(['id', 'name', 'slug'])->toArray(),
             ),
             'pages' => $this->pages->published(),
             'unreadMessages' => fn () => $request->user()?->isAdmin()
@@ -44,10 +44,10 @@ class HandleInertiaRequests extends Middleware
             'pendingComments' => fn () => $request->user()?->isAdmin()
                 ? Comment::where('status', CommentStatus::Pending->value)->count()
                 : 0,
-            // Category management is not implemented yet; the short cache TTL keeps navigation current.
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'newsletter' => fn () => $request->session()->get('newsletter'),
+                'error' => fn () => $request->session()->get('error'),
             ],
         ];
     }

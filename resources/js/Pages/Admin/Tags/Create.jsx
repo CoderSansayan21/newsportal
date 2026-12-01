@@ -1,0 +1,1 @@
+import { Head } from '@inertiajs/react'; import AdminLayout from '@/Layouts/AdminLayout'; import TaxonomyForm from '@/Components/Admin/TaxonomyForm'; export default function Create(){return <AdminLayout title="New tag"><Head title="New tag"/><TaxonomyForm type="tag"/></AdminLayout>}

@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\AuthorController;
 use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CommentController as AdminCommentController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -10,6 +12,7 @@ use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SubscriberController as AdminSubscriberController;
+use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\ProfileController;
@@ -60,6 +63,12 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::resource('articles', ArticleController::class)->except('show');
+    Route::post('categories/quick', [CategoryController::class, 'quick'])->name('categories.quick');
+    Route::resource('categories', CategoryController::class)->except('show');
+    Route::post('tags/quick', [TagController::class, 'quick'])->name('tags.quick');
+    Route::resource('tags', TagController::class)->except('show');
+    Route::post('authors/quick', [AuthorController::class, 'quick'])->name('authors.quick');
+    Route::resource('authors', AuthorController::class)->except('show');
     Route::get('comments', [AdminCommentController::class, 'index'])->name('comments.index');
     Route::post('comments/bulk', [AdminCommentController::class, 'bulk'])->name('comments.bulk');
     Route::post('comments/{comment}/approve', [AdminCommentController::class, 'approve'])->name('comments.approve');

@@ -49,23 +49,25 @@ class ArticleService
     public function update(Article $article, array $data, ?UploadedFile $image = null): Article
     {
         $oldPath = $article->image;
-        $newPath = $image ? $this->images->store($image, 'articles') : null;
+        $newPath = $image ? $this->images->store($image, 'articles') : ($data['remove_image'] ?? false ? null : $oldPath);
 
         try {
             DB::transaction(function () use ($article, $data, $newPath) {
                 $article->update([
                     ...$this->attributes($data),
-                    ...($newPath ? ['image' => $newPath] : []),
+                    'image' => $newPath,
                 ]);
 
                 $article->tags()->sync($data['tag_ids'] ?? []);
             });
         } catch (Throwable $e) {
-            $this->images->delete($newPath);
+            if ($image) {
+                $this->images->delete($newPath);
+            }
             throw $e;
         }
 
-        if ($newPath) {
+        if ($newPath !== $oldPath) {
             $this->images->delete($oldPath);
         }
 

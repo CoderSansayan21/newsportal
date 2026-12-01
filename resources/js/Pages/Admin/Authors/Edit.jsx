@@ -1,0 +1,1 @@
+import { Head } from '@inertiajs/react'; import AdminLayout from '@/Layouts/AdminLayout'; import TaxonomyForm from '@/Components/Admin/TaxonomyForm'; export default function Edit({author}){return <AdminLayout title="Edit author"><Head title="Edit author"/><TaxonomyForm type="author" record={author}/></AdminLayout>}

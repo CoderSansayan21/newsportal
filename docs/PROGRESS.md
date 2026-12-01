@@ -99,3 +99,12 @@
 - Added T26 feature coverage: 17 tests, 109 assertions; full feature suite passes at 97 tests and 619 assertions.
 - Verification: run `npm run build`, `./vendor/bin/pint`, and Pest with testing SQLite; manually check admin comments/users/banners/videos/gallery/dashboard plus public banners, article videos/gallery at 375/768/1024/1440px.
 
+## T27 - Admin taxonomy and upload UX
+
+- Status: complete
+- Added admin Categories, Tags, and Authors CRUD with search, pagination, article counts, unique slugs, cache invalidation, FK-safe deletion, tag pivot detach, and ImageService-backed author photo lifecycle.
+- Added quick-add JSON endpoints for article categories/authors/tags, searchable tag chips with keyboard creation, and reusable taxonomy list/form components.
+- Added accessible ImageDropzone with client-side type/size checks and wired it to article covers, author photos, banners, and gallery items while preserving server validation and cleanup.
+- Added T27 feature coverage for authorization, CRUD/slugs, deletion integrity, quick-add, validation, and author photo replacement.
+- Verification: run `npm run build`, `./vendor/bin/pint`, and Pest with testing SQLite; manually check taxonomy CRUD, article quick-add/tag chips, and upload replace/remove flows at 375/768/1024/1440px.
+

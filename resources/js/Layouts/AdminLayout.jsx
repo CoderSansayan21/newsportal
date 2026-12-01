@@ -74,6 +74,7 @@ export default function AdminLayout({ title, children }) {
                             {flash.success}
                         </div>
                     )}
+                    {flash?.error && <div role="alert" className="mb-4 rounded bg-red-100 px-4 py-3 text-red-800">{flash.error}</div>}
                     {children}
                 </main>
             </div>

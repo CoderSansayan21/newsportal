@@ -29,6 +29,7 @@ class ArticleRequest extends FormRequest
             'tag_ids' => ['array'],
             'tag_ids.*' => ['integer', 'exists:tags,id'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_image' => ['sometimes', 'boolean'],
         ];
     }
 }

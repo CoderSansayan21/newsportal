@@ -25,7 +25,7 @@ class BannerService
     public function update(Banner $banner, array $data, ?UploadedFile $image = null): Banner
     {
         $old = $banner->image;
-        $path = $image ? $this->images->store($image, 'banners') : $old;
+        $path = $image ? $this->images->store($image, 'banners') : (($data['remove_image'] ?? false) ? null : $old);
 
         try {
             DB::transaction(fn () => $banner->update($this->attributes($data, $path)));
@@ -36,7 +36,7 @@ class BannerService
             throw $exception;
         }
 
-        if ($image && $old !== $path) {
+        if ($old !== $path) {
             $this->images->delete($old);
         }
 
