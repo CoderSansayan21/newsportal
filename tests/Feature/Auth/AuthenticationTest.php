@@ -17,7 +17,30 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('home', absolute: false));
+});
+
+test('admins are redirected to the admin dashboard after login', function () {
+    $admin = User::factory()->admin()->create();
+
+    $response = $this->post('/login', [
+        'email' => $admin->email,
+        'password' => 'password',
+    ]);
+
+    $response->assertRedirect(route('admin.dashboard', absolute: false));
+});
+
+test('inactive users cannot authenticate', function () {
+    $user = User::factory()->create(['is_active' => false]);
+
+    $response = $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $response->assertSessionHasErrors(['email' => 'This account is disabled.']);
+    $this->assertGuest();
 });
 
 test('users can not authenticate with invalid password', function () {

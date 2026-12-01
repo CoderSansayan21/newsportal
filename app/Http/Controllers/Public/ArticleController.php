@@ -26,6 +26,9 @@ class ArticleController extends Controller
                 'tags:id,name',
                 'images:id,article_id,title,image,caption',
                 'videos:id,article_id,title,youtube_id',
+                'comments' => fn ($query) => $query->approved()
+                    ->select('id', 'article_id', 'user_id', 'body', 'created_at')
+                    ->with('user:id,name'),
             ])
             ->where('slug', $article)
             ->firstOrFail();
@@ -34,6 +37,6 @@ class ArticleController extends Controller
             $trending->recordView($article);
         }
 
-        return Inertia::render('Public/Article', $details->data($article));
+        return Inertia::render('Public/Article', $details->data($article, $request->user()));
     }
 }

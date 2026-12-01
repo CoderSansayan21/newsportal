@@ -6,7 +6,8 @@ import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 export default function AuthenticatedLayout({ header, children }) {
-    const user = usePage().props.auth.user;
+    const { auth, appName } = usePage().props;
+    const user = auth.user;
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
@@ -20,6 +21,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             <div className="flex shrink-0 items-center">
                                 <Link href="/">
                                     <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800" />
+                                    <span className="ms-2 hidden text-sm font-semibold text-gray-800 sm:inline">{appName}</span>
                                 </Link>
                             </div>
 
@@ -61,6 +63,16 @@ export default function AuthenticatedLayout({ header, children }) {
                                     </Dropdown.Trigger>
 
                                     <Dropdown.Content>
+                                        <Dropdown.Link
+                                            href={route('account.favourites')}
+                                        >
+                                            My favourites
+                                        </Dropdown.Link>
+                                        {user.role === 'admin' && <Dropdown.Link
+                                            href={route('admin.dashboard')}
+                                        >
+                                            Admin panel
+                                        </Dropdown.Link>}
                                         <Dropdown.Link
                                             href={route('profile.edit')}
                                         >
@@ -147,6 +159,10 @@ export default function AuthenticatedLayout({ header, children }) {
                         </div>
 
                         <div className="mt-3 space-y-1">
+                            <ResponsiveNavLink href={route('account.favourites')}>
+                                My favourites
+                            </ResponsiveNavLink>
+                            {user.role === 'admin' && <ResponsiveNavLink href={route('admin.dashboard')}>Admin panel</ResponsiveNavLink>}
                             <ResponsiveNavLink href={route('profile.edit')}>
                                 Profile
                             </ResponsiveNavLink>

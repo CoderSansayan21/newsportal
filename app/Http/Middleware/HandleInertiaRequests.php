@@ -32,6 +32,7 @@ class HandleInertiaRequests extends Middleware
             // Category management is not implemented yet; the short cache TTL keeps navigation current.
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
+                'newsletter' => fn () => $request->session()->get('newsletter'),
             ],
         ];
     }

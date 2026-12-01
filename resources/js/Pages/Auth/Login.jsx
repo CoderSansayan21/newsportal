@@ -25,6 +25,11 @@ export default function Login({ status, canResetPassword }) {
         <GuestLayout>
             <Head title="Log in" />
 
+            <div className="mb-6 space-y-1">
+                <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
+                <p className="text-sm text-gray-600">Sign in to continue.</p>
+            </div>
+
             {status && (
                 <div className="mb-4 text-sm font-medium text-green-600">
                     {status}
@@ -80,7 +85,7 @@ export default function Login({ status, canResetPassword }) {
                     </label>
                 </div>
 
-                <div className="mt-4 flex items-center justify-end">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                     {canResetPassword && (
                         <Link
                             href={route('password.request')}
@@ -90,10 +95,11 @@ export default function Login({ status, canResetPassword }) {
                         </Link>
                     )}
 
-                    <PrimaryButton className="ms-4" disabled={processing}>
+                    <PrimaryButton disabled={processing}>
                         Log in
                     </PrimaryButton>
                 </div>
+                <p className="mt-5 text-center text-sm text-gray-600">Need an account? <Link href={route('register')} className="font-semibold text-indigo-700 underline focus:outline-none focus:ring-2 focus:ring-indigo-500">Register</Link></p>
             </form>
         </GuestLayout>
     );

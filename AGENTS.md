@@ -1,225 +1,46 @@
-<laravel-boost-guidelines>
-=== foundation rules ===
-
-# Laravel Boost Guidelines
-
-## Foundational Context
-
-This application is a Laravel application running on PHP 8.5. Always use the APIs that match the installed major version of each package — do not assume a version.
-
-Before relying on a package's API, confirm its installed version:
-- PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
-- JS packages: check `package.json` for the installed versions.
-
-## Skills Activation
-
-This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain—don't wait until you're stuck.
-
-## Conventions
-
-- You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
-- Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
-- Check for existing components to reuse before writing a new one.
-
-## Verification Scripts
-
-- Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.
-
-## Application Structure & Architecture
-
-- Stick to existing directory structure; don't create new base folders without approval.
-- Do not change the application's dependencies without approval.
-
-## Frontend Bundling
-
-- If a frontend change doesn't show in the UI or you get a "Unable to locate file in Vite manifest" error, run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
-
-## Documentation Files
-
-- You must only create documentation files if explicitly requested by the user.
-
-=== boost rules ===
-
-# Laravel Boost
-
-## Tools
-
-- Laravel Boost is an MCP server with tools designed specifically for this application. Prefer Boost tools over manual alternatives like shell commands or file reads.
-- Use `database-query` to run read-only queries against the database instead of writing raw SQL in tinker.
-- Use `database-schema` to inspect table structure before writing migrations or models.
-- Use `get-absolute-url` to resolve the correct scheme, domain, and port for project URLs. Always use this before sharing a URL with the user.
-- Use `browser-logs` to read browser logs, errors, and exceptions. Only recent logs are useful, ignore old entries.
-
-## Searching Documentation (IMPORTANT)
-
-- Use `search-docs` before changes that depend on Laravel ecosystem APIs, behavior, configuration, or version-specific syntax. Skip it for copy-only edits and other changes where package documentation is irrelevant. Reuse sufficient results already in context instead of searching again.
-- Pass a `packages` array to scope results when you know which packages are relevant.
-- Use multiple broad, topic-based queries: `['rate limiting', 'routing rate limiting', 'routing']`. Expect the most relevant results first.
-- Do not add package names to queries because package info is already shared. Use `test resource table`, not `filament 4 test resource table`.
-
-### Search Syntax
-
-1. Use words for auto-stemmed AND logic: `rate limit` matches both "rate" AND "limit".
-2. Use `"quoted phrases"` for exact position matching: `"infinite scroll"` requires adjacent words in order.
-3. Combine words and phrases for mixed queries: `middleware "rate limit"`.
-4. Use multiple queries for OR logic: `queries=["authentication", "middleware"]`.
-
-## Project Rules
-
-- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
-
-## Artisan
-
-- Run Artisan commands directly via the command line (e.g., `php artisan route:list`). Use `php artisan list` to discover available commands and `php artisan [command] --help` to check parameters.
-- Inspect routes with `php artisan route:list`. Filter with: `--method=GET`, `--name=users`, `--path=api`, `--except-vendor`, `--only-vendor`.
-- Read configuration values using dot notation: `php artisan config:show app.name`, `php artisan config:show database.default`. Or read config files directly from the `config/` directory.
-
-## Tinker
-
-- Execute PHP in app context for debugging and testing code. Do not create models without user approval, prefer tests with factories instead. Prefer existing Artisan commands over custom tinker code.
-- Always use single quotes to prevent shell expansion: `php artisan tinker --execute 'Your::code();'`
-  - Double quotes for PHP strings inside: `php artisan tinker --execute 'User::where("active", true)->count();'`
-
-=== php rules ===
-
-# PHP
-
-- Always use curly braces for control structures, even for single-line bodies.
-- Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
-- Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
-- Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
-- Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
-- Use array shape type definitions in PHPDoc blocks.
-
-=== deployments rules ===
-
-# Deployment
-
-- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
-- Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
-
-=== tests rules ===
-
-# Test Enforcement
-
-- Add or update tests for behavior and logic changes when a test provides meaningful regression coverage.
-- Pure copy, styling, and layout-only changes do not require new or updated tests.
-- When test coverage applies, run the affected tests and ensure they pass.
-- Test the changed behavior and its important failure modes, but do not add tests beyond them.
-- Read the `testing-best-practices` skill before writing tests.
-
-=== inertia-laravel/core rules ===
-
-# Inertia
-
-- Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
-- Components live in `resources/js/Pages` (unless specified in `vite.config.js`). Use `Inertia::render()` for server-side routing instead of Blade views.
-- ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
-- IMPORTANT: Activate `inertia-react-development` when working with Inertia client-side patterns.
-
-# Inertia v2
-
-- Use all Inertia features from v1 and v2. Check the documentation before making changes to ensure the correct approach.
-- New features: deferred props, infinite scroll, merging props, polling, prefetching, once props, flash data.
-- When using deferred props, add an empty state with a pulsing or animated skeleton.
-
-=== laravel/core rules ===
-
-# Do Things the Laravel Way
-
-- Use `php artisan make:` commands to create new files (i.e. migrations, controllers, models, etc.). You can list available Artisan commands using `php artisan list` and check their parameters with `php artisan [command] --help`.
-- If you're creating a generic PHP class, use `php artisan make:class`.
-- Pass `--no-interaction` to all Artisan commands to ensure they work without user input. You should also pass the correct `--options` to ensure correct behavior.
-
-### Model Creation
-
-- When creating new models, create useful factories and seeders for them too. Ask the user if they need any other things, using `php artisan make:model --help` to check the available options.
-
-## APIs & Eloquent Resources
-
-- For APIs, default to using Eloquent API Resources and API versioning unless existing API routes do not, then you should follow existing application convention.
-
-## URL Generation
-
-- When generating links to other pages, prefer named routes and the `route()` function.
-
-## Testing
-
-- When creating models for tests, use the factories for the models. Check if the factory has custom states that can be used before manually setting up the model.
-- Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
-- When creating tests, make use of `php artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
-
-=== pint/core rules ===
-
-# Laravel Pint Code Formatter
-
-- If you have modified any PHP files, you must run `vendor/bin/pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
-- Do not run `vendor/bin/pint --test --format agent`, simply run `vendor/bin/pint --format agent` to fix any formatting issues.
-
-=== pest/core rules ===
-
-# Pest
-
-- This project uses Pest. Create tests with `php artisan make:test --pest {name}`.
-- Do not include the test suite directory in `{name}`. Use `SomeFeatureTest`, not `Feature/SomeFeatureTest`.
-- Read the `testing-best-practices` skill for guidance on coverage, naming, structure, dependency isolation, and review.
-- Do not delete tests or test files without approval. They are part of the application.
-
-## Running Tests
-
-- Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `php artisan test --compact`.
-- Rerun a test after each change to it.
-- Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
-
-=== inertia-react/core rules ===
-
-# Inertia + React
-
-- IMPORTANT: Activate `inertia-react-development` when working with Inertia React client-side patterns.
-
-</laravel-boost-guidelines>
-
-# Ellsiax News: project guide for AI/dev contributors
-
-News website (internship assignment). Laravel + Inertia + React (JSX, no TS, no SSR) + Tailwind (mobile-first) + MySQL 8. Tests: Pest.
-Run: `php artisan serve`, `npm run dev`. Check: `./vendor/bin/pint` and `php artisan test`.
-Dev admin: admin@ellsiax.test / Admin@12345 (seeded). DB reset: `php artisan migrate:fresh --seed`.
-
-## Architecture rules
-- Controller (thin) -> FormRequest (validate + authorize) -> Service (app/Services) -> Model (relations + scopes).
-- Enums in app/Enums (Role, ArticleStatus, CommentStatus). No magic strings.
-- Models use `$fillable`; never mass-assign `role` / `is_active`.
-- Public visibility only via `Article::published()` and `Comment::approved()`.
-- FKs: category/author `restrictOnDelete`; article children cascade; unique slug; favourites unique(user_id, article_id). Multi-table writes in `DB::transaction`.
-- Admin routes: `['auth','admin']`, prefix `/admin`, names `admin.*`.
-- Frontend: Layouts/ (PublicLayout, AdminLayout), Components/, Pages/{Public,Admin}. Use `useForm`, `route()`, Breeze inputs. Article body = Markdown via `Components/Markdown.jsx` (no raw HTML).
-- Images via `ImageService` (WebP + thumb). Use `$article->image_url` / `thumb_url`.
-- Mobile-first, 375/768/1024/1440, touch targets >= 44px, visible focus, labels on inputs, alt text.
-
-## Code rules
-Minimal, clean code. No unused packages/dead code/duplication. Escape output, Eloquent only (no raw SQL with user input), CSRF, validate uploads, throttle public forms. Add Pest tests (incl. edge cases) for new behaviour. Commit per task: `feat(Txx): ...`.
-
-## Done
-T01-T13: setup, migrations, models, factories/seeders, layouts, ArticleService, ImageService, Markdown, admin middleware, dashboard, Articles CRUD.
-
-## Remaining (in order)
-- T14-T16 Admin CRUD: categories (block delete if articles), tags, authors. T17 tests.
-- T18-T22 Public: home (featured, breaking, latest, trending, popular), TrendingService (article_daily_views, session-deduped views), news details (author, related by shared tags, in-article gallery), latest/category/breaking/trending pages (cursor pagination), search (FULLTEXT on MySQL, LIKE fallback). T23 tests.
-- T24-T28 Users: register/login (default role user), comments (pending until approved), favourites, newsletter (idempotent), share buttons (Facebook, X, WhatsApp, copy link). T29 tests.
-- T30-T32 Videos (YouTube ID), gallery (+ article gallery), banners.
-- T33-T38 Pages (about/privacy/terms, Markdown), FAQ, settings (site name, contact, socials, GA id), contact form + admin messages, comment moderation, user management.
-- T39-T42 SEO/perf: server-side meta/OG in app.blade.php, sitemap.xml, robots.txt, GA from settings, caching.
-- T43-T44 Security: reCAPTCHA rule on login/register/contact/comment/newsletter, throttling, headers.
-- T45-T47 Responsive pass, tests green, README (setup, admin login, technical decisions).
-
-## Definition of done
-Admin publishes article -> shows on home -> category -> details -> search; works on mobile; `pint` clean; `php artisan test` green.
-
-## Public site rules (T18-T23)
-- Pages in resources/js/Pages/Public using PublicLayout; props are resource-shaped arrays (id, title, slug, excerpt, thumb_url, image_url, category, author, published_at), never whole models.
-- Only Article::published() content is ever public; draft and scheduled must never appear (404 on details).
-- Eager load relations (no N+1). SEO-friendly slug URLs.
-- Mobile-first (375/768/1024/1440), no horizontal scroll, touch targets >= 44px, visible focus, alt text, lazy images with width/height or aspect-ratio.
-
-## Task protocol
-After each task: run ./vendor/bin/pint and php artisan test, fix failures, update docs/PROGRESS.md, then STOP and report in under 15 lines (files changed, how to verify in the browser, suggested commit message). Never run git commands. Wait for "next".
+# AGENTS.md: News Portal (Ellsiax assignment)
+
+Laravel 12 + Inertia.js + React (JSX, no TypeScript, no SSR) + Tailwind + MySQL 8. Tests: Pest (SQLite in-memory).
+The site must stay GENERIC: site name, contact info, social links, analytics id, etc. come from the `settings` table. Never hardcode a brand name.
+
+## Architecture rules (never break)
+- Layering: Controller (thin) -> FormRequest (validate + authorize) -> Service (app/Services) -> Model (relations + scopes).
+- No business logic in controllers or React components. React only renders props.
+- PHP backed enums (Role, ArticleStatus, CommentStatus). No magic strings for statuses/roles.
+- Models use `$fillable`. `role` and `is_active` are NEVER mass-assignable or accepted from requests.
+- Public visibility only through `Article::published()` and `Comment::approved()`. Drafts, scheduled and pending items must never leak (lists, search, sitemap, API props, 404 on direct URL).
+- Multi-table writes in DB::transaction. Unique slugs via the existing unique-slug helper (do not duplicate it).
+- FK rules: category/author restrictOnDelete (friendly error when in use, never 500); article children cascade; videos nullOnDelete.
+- Admin routes: middleware ['auth','admin'], prefix /admin, names admin.*.
+- Article body is Markdown rendered with react-markdown (no raw HTML).
+- Images only via ImageService (Intervention v4: Image::decode(), encodeUsingFileExtension('webp', quality: N)). Delete old files on replace/delete.
+- Card data shaped only by the shared card mapper. Listings reuse the existing listing service. No duplicated logic.
+- Eager load relations, select only needed columns, no N+1. Cache with short TTL and forget on writes.
+- Security: Eloquent bindings only, React escaping, CSRF, throttle every public POST, validated uploads, reCAPTCHA via the custom rule once built.
+- No new packages unless unavoidable (say why in the report). No dead code, no TODOs, no commented-out code, no console.log.
+
+## UI rules
+Mobile-first Tailwind. Check 375/768/1024/1440. No horizontal scroll, tap targets >= 44px, visible focus, alt text on images, one h1 per page, accessible labels, friendly empty/loading/error states, flash messages via shared `flash` props.
+
+## Testing rules
+Pest feature tests for every task: happy path, validation, authorization (guest -> login, non-admin -> 403), edge cases, data integrity. `./vendor/bin/pint` and `php artisan test` must be green before reporting.
+
+## Done (T01-T23)
+Setup, schema, models, factories, seeders, admin layout + dashboard, article CRUD (+images, Markdown, filters), public home, news details (related, gallery, video, view counting), latest/category/breaking/trending listings, search (FULLTEXT + LIKE fallback), public hardening + query-count tests.
+
+## Remaining (in this order)
+- T24 User features: auth redirects, comments (pending -> approved), favourites, newsletter, share buttons, user menu.
+- T25 Content pages + settings: About/Privacy/Terms (pages table), FAQ, Contact form, footer, admin for Pages/FAQs/Settings/Contact messages/Subscribers; site name and info from settings.
+- T26 Admin operations: comment moderation, user management (activate/deactivate, role guard), banners, videos, gallery, dashboard stats.
+- T27 Admin taxonomy: Categories/Tags/Authors CRUD + quick-add in ArticleForm + searchable tag chips + ImageDropzone (drag and drop) for article cover and author photo.
+- T28 SEO and marketing: server-side meta/OG/Twitter/canonical via `seo` prop in app.blade.php, JSON-LD NewsArticle, sitemap.xml controller, robots.txt, Google Analytics id from settings, social links, RSS feed if cheap.
+- T29 Security and performance: reCAPTCHA rule on contact/comment/register/newsletter, throttling review, security headers middleware, lazy images, cache review, index review.
+- T30 Final: responsive pass on all pages, dead-code cleanup, README (setup, architecture, requirement traceability table covering all 76 items, AI-assisted note), final seed check.
+
+## Task protocol (every task)
+1. Read this file and docs/PROGRESS.md first. Inspect existing code and match its style.
+2. Do ONLY the requested task. Smallest correct implementation. Nothing extra.
+3. NEVER run git commands. The owner commits manually.
+4. Run `./vendor/bin/pint` and `php artisan test`; fix until green.
+5. Update docs/PROGRESS.md: what was built, requirements covered, how to verify.
+6. STOP. Report in under 15 lines: files changed, manual test steps, suggested commit message `feat(Txx): ...`. Wait for the owner to say "next".

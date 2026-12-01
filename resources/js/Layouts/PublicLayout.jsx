@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 
 const navLinks = [
     { label: 'Home', route: 'home' },
@@ -9,9 +9,11 @@ const navLinks = [
 ];
 
 export default function PublicLayout({ children }) {
-    const { auth, appName, categories = [], term: searchTerm = '' } = usePage().props;
+    const { auth, appName, categories = [], term: searchTerm = '', flash = {} } = usePage().props;
     const [menuOpen, setMenuOpen] = useState(false);
+    const [accountOpen, setAccountOpen] = useState(false);
     const [query, setQuery] = useState('');
+    const newsletter = useForm({ email: '' });
 
     useEffect(() => setQuery(searchTerm), [searchTerm]);
 
@@ -19,6 +21,16 @@ export default function PublicLayout({ children }) {
         e.preventDefault();
         router.get(route('search'), { q: query.trim() }, { preserveScroll: false });
     };
+
+    const submitNewsletter = (e) => {
+        e.preventDefault();
+        newsletter.post(route('newsletter.subscribe'), {
+            preserveScroll: true,
+            onSuccess: () => newsletter.reset(),
+        });
+    };
+
+    const isAdmin = auth?.user?.role === 'admin';
 
     return (
         <div className="flex min-h-screen flex-col bg-gray-50 text-gray-900">
@@ -57,11 +69,7 @@ export default function PublicLayout({ children }) {
                             />
                             <button type="submit" className="inline-flex min-h-11 items-center rounded-md bg-indigo-700 px-3 text-sm font-semibold text-white hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">Search</button>
                         </form>
-                        {!auth?.user && (
-                            <Link href={route('login')} className="text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                                Login
-                            </Link>
-                        )}
+                        {!auth?.user ? <div className="flex items-center gap-3"><Link href={route('login')} className="text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Login</Link><Link href={route('register')} className="text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Register</Link></div> : <div className="relative hidden sm:block"><button type="button" onClick={() => setAccountOpen((value) => !value)} aria-expanded={accountOpen} className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">{auth.user.name}<span className="ml-2" aria-hidden="true">⌄</span></button>{accountOpen && <div className="absolute right-0 z-50 mt-1 w-48 rounded-md border bg-white py-1 shadow-lg"><Link href={route('account.favourites')} className="block px-4 py-3 text-sm hover:bg-gray-50 focus:bg-gray-50">My favourites</Link><Link href={route('profile.edit')} className="block px-4 py-3 text-sm hover:bg-gray-50 focus:bg-gray-50">Profile</Link>{isAdmin && <Link href={route('admin.dashboard')} className="block px-4 py-3 text-sm hover:bg-gray-50 focus:bg-gray-50">Admin panel</Link>}<Link href={route('logout')} method="post" as="button" className="block w-full px-4 py-3 text-left text-sm hover:bg-gray-50 focus:bg-gray-50">Logout</Link></div>}</div>}
                         <button
                             type="button"
                             className="inline-flex h-11 w-11 items-center justify-center rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 md:hidden"
@@ -102,6 +110,7 @@ export default function PublicLayout({ children }) {
                                 {l.label}
                             </Link>
                         ))}
+                        {!auth?.user ? <><Link href={route('login')} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Login</Link><Link href={route('register')} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Register</Link></> : <div className="border-t py-2"><p className="py-2 text-sm font-semibold">{auth.user.name}</p><Link href={route('account.favourites')} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">My favourites</Link><Link href={route('profile.edit')} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Profile</Link>{isAdmin && <Link href={route('admin.dashboard')} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Admin panel</Link>}<Link href={route('logout')} method="post" as="button" className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Logout</Link></div>}
                     </nav>
                 )}
             </header>
@@ -111,8 +120,13 @@ export default function PublicLayout({ children }) {
             </main>
 
             <footer className="border-t bg-white">
-                <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 text-sm sm:flex-row sm:items-start sm:justify-between">
                     <p>&copy; {new Date().getFullYear()} {appName}</p>
+                    <form onSubmit={submitNewsletter} className="w-full max-w-sm space-y-2">
+                        <label htmlFor="newsletter-email" className="font-semibold">Get the latest news</label>
+                        <div className="flex gap-2"><input id="newsletter-email" type="email" value={newsletter.data.email} onChange={(e) => newsletter.setData('email', e.target.value)} placeholder="you@example.com" className="min-w-0 flex-1 rounded-md border-gray-300" required /><button type="submit" disabled={newsletter.processing} className="min-h-11 rounded-md bg-indigo-700 px-3 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">Subscribe</button></div>
+                        {(newsletter.errors.email || flash.newsletter) && <p className={newsletter.errors.email ? 'text-red-600' : 'text-green-600'}>{newsletter.errors.email || flash.newsletter}</p>}
+                    </form>
                 </div>
             </footer>
         </div>

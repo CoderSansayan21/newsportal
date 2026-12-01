@@ -71,3 +71,12 @@
 - Verification: `npm run build`, `./vendor/bin/pint --dirty --format agent`, and `php artisan test` passed (69 tests, 357 assertions).
 - Manual verification: run `php artisan migrate:fresh --seed`, start `php artisan serve` and `npm run dev`, then check home, `/latest`, `/category/{slug}`, `/breaking`, `/trending`, `/search?q=...`, and `/news/{slug}` at mobile and desktop widths.
 
+## T24 — User features
+
+- Status: complete
+- Added role-safe registration, admin/user login redirects, disabled-account rejection, and responsive auth branding from the shared `appName` prop.
+- Added public account navigation, favourites toggle/page, published-only approved comments with pending submission flow, relative comment times, and accessible social share/copy controls.
+- Added throttled newsletter subscription with normalized unique emails, race-safe duplicate handling, and inline footer feedback.
+- Added feature coverage for registration/login, inactive users, comments, published visibility, favourites, newsletter validation/duplicates, and details-page props.
+- Verification: run `npm run build`; run Pest with the testing SQLite environment (`78 tests, 421 assertions`); run `./vendor/bin/pint` in a writable checkout; manually check auth, article comments/favourites/sharing, `/account/favourites`, and the footer newsletter at 375/768/1024/1440px.
+

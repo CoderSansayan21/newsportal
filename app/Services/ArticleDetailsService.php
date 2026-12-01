@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Article;
+use App\Models\User;
 use Illuminate\Support\Str;
 
 class ArticleDetailsService
@@ -12,7 +13,7 @@ class ArticleDetailsService
     /**
      * @return array<string, mixed>
      */
-    public function data(Article $article): array
+    public function data(Article $article, ?User $user = null): array
     {
         $bodyText = trim((string) Str::of($article->body ?? '')
             ->stripTags()
@@ -56,6 +57,14 @@ class ArticleDetailsService
                 'published_at' => $article->published_at?->toIso8601String(),
                 'reading_time' => max(1, (int) ceil($wordCount / 200)),
             ],
+            'comments' => $article->comments->map(fn ($comment): array => [
+                'id' => $comment->id,
+                'author' => $comment->user->name,
+                'body' => $comment->body,
+                'created_at' => $comment->created_at?->toIso8601String(),
+            ])->values()->all(),
+            'comment_count' => $article->comments->count(),
+            'isFavourited' => $user?->favourites()->whereKey($article->id)->exists() ?? false,
             'related' => $this->relatedArticles->for($article),
             'meta_description' => $description,
             'site_name' => config('app.name'),
