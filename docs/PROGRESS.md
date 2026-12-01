@@ -130,3 +130,13 @@
 - Manual verification: set both reCAPTCHA env keys and test all four forms, inspect public/admin security headers and CSP nonce, exercise 429 responses, test invalid uploads, and check responsive images at 375/768/1024/1440px.
 - Follow-up hardening: public Inertia pages now expose only the authenticated user's display name; privilege and contact fields remain limited to authenticated/admin layouts, with public article prop coverage.
 
+## T30 - Final review, cleanup, and documentation
+
+- Status: complete
+- Added the 76-row A-I requirements traceability matrix plus the generic-site J review in `docs/REQUIREMENTS.md`, and replaced the framework README with project setup, architecture, security, performance, deployment, testing, and AI-assisted development documentation.
+- Removed unused framework welcome/dashboard/example test artifacts, moved admin/site seed configuration behind config files, made `.env.example` credentials and reCAPTCHA values empty, wired `APP_TIMEZONE`, and removed seeded brand/contact hardcoding.
+- Added generic styled Blade error responses for 403, 404, 419, 429, and 500; kept public/admin responsive tables and media bounded; fixed the React `fetchPriority` casing and image metadata; aligned local CSP/Vite development sources to IPv4.
+- Removed unused framework welcome/dashboard/example artifacts and verified-unused Sanctum, Breeze, Pail, Pao, `concurrently`, and `@laravel/multiplex` dependencies; regenerated Composer/npm lock and package-discovery metadata.
+- Verification: `composer validate --no-check-publish` passed; `./vendor/bin/pint --test` passed; `php artisan test` passed (114 tests, 720 assertions); `npm run build` passed; `php artisan route:list` showed 111 named controller routes with no closures; config cache/clear, view cache, and `php artisan migrate:fresh --seed` passed.
+- Manual verification: configure `.env`, run `php artisan serve` and `npm run dev`, check public/auth/admin pages at 375/768/1024/1440px, exercise seeded content and admin login, and inspect SEO/security responses.
+

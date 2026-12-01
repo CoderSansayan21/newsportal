@@ -25,7 +25,7 @@ export default function Home({
 
                 <header>
                     <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Today’s news</h1>
-                    <p className="mt-2 max-w-2xl text-gray-600">Fast, accurate stories from your community and beyond.</p>
+                    {site?.tagline && <p className="mt-2 max-w-2xl text-gray-600">{site.tagline}</p>}
                 </header>
 
                 {breaking.length > 0 && (
@@ -125,6 +125,7 @@ function Banner({ banner }) {
             width="1200"
             height="250"
             loading="lazy"
+            decoding="async"
         />
     ) : (
         <div className="flex min-h-24 items-center justify-center rounded-lg bg-gray-200 px-4 text-center text-sm text-gray-600">

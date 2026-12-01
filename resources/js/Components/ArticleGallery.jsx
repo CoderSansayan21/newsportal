@@ -63,7 +63,7 @@ export default function ArticleGallery({ images = [] }) {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveIndex(null); }}>
                     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={activeImage.caption || activeImage.title || 'Gallery image'} className="relative max-h-full max-w-5xl rounded-lg bg-white p-3">
                         <button type="button" onClick={() => setActiveIndex(null)} className="absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-2xl text-white focus:outline-none focus:ring-2 focus:ring-indigo-400" aria-label="Close image">×</button>
-                        <img src={activeImage.image_url} alt={activeImage.caption || activeImage.title || 'Article gallery'} className="max-h-[80vh] max-w-full object-contain" decoding="async" />
+                        <img src={activeImage.image_url} alt={activeImage.caption || activeImage.title || 'Article gallery'} className="max-h-[80vh] max-w-full object-contain" width="1200" height="900" decoding="async" />
                         {(activeImage.caption || activeImage.title) && <p className="px-1 pt-2 text-sm text-gray-700">{activeImage.caption || activeImage.title}</p>}
                     </div>
                 </div>

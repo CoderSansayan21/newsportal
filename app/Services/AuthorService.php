@@ -33,17 +33,22 @@ class AuthorService
     {
         $old = $author->photo;
         $path = $photo ? $this->images->store($photo, 'authors') : ($remove ? null : $old);
+
         try {
             DB::transaction(fn () => $author->update(['name' => trim($data['name']), 'bio' => $data['bio'] ?? null, 'photo' => $path]));
         } catch (\Throwable $e) {
             if ($photo) {
                 $this->images->delete($path);
-            } throw $e;
-        } if ($photo || $remove) {
+            }
+
+            throw $e;
+        }
+
+        if ($photo || $remove) {
             $this->images->delete($old);
         }
 
-return $author->refresh();
+        return $author->refresh();
     }
 
     public function delete(Author $author): void
@@ -51,12 +56,18 @@ return $author->refresh();
         $count = $author->articles()->count();
         if ($count > 0) {
             throw new TaxonomyInUseException("This author has {$count} articles, reassign them first");
-        } try {
+        }
+
+        try {
             $author->delete();
         } catch (QueryException $e) {
             if ($e->getCode() === '23000') {
                 throw new TaxonomyInUseException('This author is in use, reassign its articles first');
-            } throw $e;
-        } $this->images->delete($author->photo);
+            }
+
+            throw $e;
+        }
+
+        $this->images->delete($author->photo);
     }
 }

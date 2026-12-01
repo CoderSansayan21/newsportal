@@ -178,11 +178,11 @@ class ContentSeeder extends Seeder
         Banner::create(['title' => 'Top banner', 'image' => 'https://picsum.photos/seed/banner-top/1200/200', 'link' => '#', 'position' => 'top']);
         Banner::create(['title' => 'Sidebar banner', 'image' => 'https://picsum.photos/seed/banner-side/300/250', 'link' => '#', 'position' => 'sidebar']);
 
-        foreach (['reader1@example.com', 'reader2@example.com', 'reader3@example.com'] as $email) {
+        foreach (['reader1@local.test', 'reader2@local.test', 'reader3@local.test'] as $email) {
             Subscriber::create(['email' => $email]);
         }
 
-        ContactMessage::create(['name' => 'Nimal', 'email' => 'nimal@example.com', 'subject' => 'Advertising', 'message' => 'How can I advertise on your website?']);
-        ContactMessage::create(['name' => 'Kavitha', 'email' => 'kavitha@example.com', 'subject' => 'Story tip', 'message' => 'There is a community event this Saturday worth covering.']);
+        ContactMessage::create(['name' => 'Nimal', 'email' => 'nimal@local.test', 'subject' => 'Advertising', 'message' => 'How can I advertise on your website?']);
+        ContactMessage::create(['name' => 'Kavitha', 'email' => 'kavitha@local.test', 'subject' => 'Story tip', 'message' => 'There is a community event this Saturday worth covering.']);
     }
 }

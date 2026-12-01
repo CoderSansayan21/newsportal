@@ -85,7 +85,7 @@ export default function Index({ articles, filters, categories }) {
                                 <td className="p-3">
                                     <div className="flex items-center gap-3">
                                         {a.thumb_url && (
-                                            <img src={a.thumb_url} alt="" loading="lazy" className="h-10 w-16 rounded object-cover" />
+                                            <img src={a.thumb_url} alt="" width="64" height="40" loading="lazy" decoding="async" className="h-10 w-16 rounded object-cover" />
                                         )}
                                         <div>
                                             <p className="font-medium">{a.title}</p>

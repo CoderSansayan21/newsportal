@@ -11,8 +11,8 @@ class UserSeeder extends Seeder
     {
         User::factory()->admin()->create([
             'name' => 'Admin',
-            'email' => env('ADMIN_EMAIL', 'admin@ellsiax.test'),
-            'password' => env('ADMIN_PASSWORD', 'Admin@12345'),
+            'email' => config('admin.email'),
+            'password' => config('admin.password'),
         ]);
 
         User::factory()->count(10)->create();

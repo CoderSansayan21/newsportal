@@ -34,7 +34,7 @@ class TagService
             throw ValidationException::withMessages(['name' => 'That tag name is already in use.']);
         }
 
-return $tag->refresh();
+        return $tag->refresh();
     }
 
     public function delete(Tag $tag): void

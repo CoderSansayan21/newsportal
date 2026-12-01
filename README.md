@@ -1,61 +1,71 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# News Portal
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+News Portal is a generic, settings-driven news site built for public reading, community interaction, editorial management, and search. The site name, contact details, social links, analytics, and optional reCAPTCHA are configured through settings and environment variables.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Public: responsive home, latest, breaking, trending, category, article, search, FAQ, contact, and Markdown content pages.
+- News: scheduled publication, featured/breaking/home placement, tags, authors, related stories, galleries, YouTube videos, comments, favourites, sharing, and view-based trending.
+- Editorial: articles, categories, tags, authors, comments, users, banners, gallery, videos, pages, FAQs, settings, contact messages, subscribers, dashboard statistics, CSV export, and safe media replacement.
+- Marketing: server-rendered SEO metadata, canonical URLs, Open Graph/Twitter cards, JSON-LD, sitemap, robots, RSS, analytics, and settings-backed social links.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Laravel 13 and PHP 8.3+ for routing, validation, authorization, Eloquent, migrations, and caching.
+- Inertia.js 2 with React 18 JSX for a server-routed SPA without SSR.
+- MySQL 8 FULLTEXT search in production, with a safe SQLite/LIKE fallback for tests and local development.
+- Intervention Image v4 for validated WebP image processing.
+- Pest 5 with SQLite in-memory feature tests.
 
-## Learning Laravel
+## Architecture
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Controllers stay thin: `Controller -> FormRequest -> Service -> Model`. Enums represent article, comment, and user states; public scopes enforce visibility. Shared mappers shape article cards, listing services are reused by public lists and feeds, and short-lived caches are invalidated on writes.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Search uses MySQL FULLTEXT ranking with a title boost and a LIKE fallback for short/unsupported terms. Trending combines recent daily views with stable tie-breakers; related articles score shared tags before category and newest fallbacks. SEO is generated server-side in the first HTML response because this application does not use SSR.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+app/
+  Http/{Controllers,Requests,Middleware}/
+  Models/  Services/  Enums/  Rules/
+database/{migrations,factories,seeders}/
+resources/js/{Components,Layouts,Pages}/
+resources/views/  routes/  tests/
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Data integrity uses restrictive category/author foreign keys, cascading article children, nullable video article links, transactions for multi-table writes, unique-slug generation with race handling, and explicit admin authorization. Uploads use generated names and the public storage disk only serves `storage/app/public` through the storage link.
 
-## Contributing
+## Security and performance
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Form Requests enforce authorization and validation; CSRF, Eloquent bindings, escaped React/Blade output, Markdown without raw HTML, safe user-content links, upload MIME/dimension limits, password hashing, reCAPTCHA, named rate limits, CSP nonces, security headers, and least-privilege Inertia props are enabled. Public data is published-only and admin routes require `auth` and `admin`.
 
-## Code of Conduct
+Public queries eager-load only required data and use short TTL caches, indexed filters, cursor pagination, thumbnails, lazy/async images, a high-priority article hero image, and a lock around trending cache fills. Production static compression should be provided by the web server (gzip/Brotli).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Setup
 
-## Security Vulnerabilities
+Requirements: PHP 8.3+, Composer, Node.js/npm, SQLite for tests, and MySQL 8 for production search.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install
+npm install
+copy .env.example .env       # cp on Unix
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+npm run dev                  # development
+php artisan serve
+# npm run build              # production assets
+```
 
-## License
+Set `APP_NAME`, `APP_URL`, database values, `APP_TIMEZONE`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `.env`. The seeded admin uses those credentials. Set both `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET` to enable reCAPTCHA; leave both empty to disable it. Configure the remaining site values in the admin settings screen.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# Security and production defaults
+Run the suite with `php artisan test`; formatting is checked with `./vendor/bin/pint --test`. The repository currently contains 114 feature/unit tests covering public visibility, auth, user features, content management, taxonomy, admin operations, security, search, uploads, caching, and performance-sensitive query paths.
 
-Production deployments should use `APP_ENV=production`, `APP_DEBUG=false`, HTTPS, and a web server with gzip or Brotli enabled for static Vite assets. Session cookies are HTTP-only, SameSite=Lax, and become secure when HTTPS is configured. Optional reCAPTCHA v2 is enabled only when both `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET` are set; the site key may also be configured in the settings table.
+## Deployment
+
+Use `APP_ENV=production`, `APP_DEBUG=false`, a real `APP_KEY`, HTTPS, and secure database/mail credentials. Run `php artisan config:cache`, `php artisan route:cache`, and `php artisan view:cache` during deployment. There are no queued jobs or scheduled tasks in the application; if those are introduced later, run the corresponding worker/scheduler. Configure the web server for PHP, HTTPS, gzip/Brotli for static assets, and the `public` document root.
+
+See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the complete assignment traceability matrix and verification references.
+
+## Development approach
+
+The project was built with AI-assisted tooling under the developer's review. Code, security decisions, tests, and final verification remain the developer's responsibility.
