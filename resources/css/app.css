@@ -11,3 +11,4 @@
 .markdown a { color: #4338ca; text-decoration: underline; }
 .markdown blockquote { border-left: 4px solid #d1d5db; padding-left: 1rem; color: #4b5563; }
 .markdown img { max-width: 100%; height: auto; }
+.overflow-wrap-anywhere { overflow-wrap: anywhere; }

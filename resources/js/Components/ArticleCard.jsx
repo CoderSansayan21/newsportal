@@ -95,9 +95,13 @@ function CardImage({ article, imageUrl, compact = false }) {
 }
 
 function CategoryLink({ article }) {
+    if (!article.category?.href) {
+        return <span className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-wide text-indigo-700">{article.category?.name}</span>;
+    }
+
     return (
         <Link
-            href={`/category/${article.category.slug}`}
+            href={article.category.href}
             className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-wide text-indigo-700 hover:text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
         >
             {article.category.name}

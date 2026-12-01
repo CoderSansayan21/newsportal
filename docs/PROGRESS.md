@@ -32,3 +32,12 @@
 - Added coverage for ordering/window/ties, popular ordering, cache-safe tests, session de-duplication, rollover, visibility, and homepage integration.
 - Browser verification: run php artisan serve and npm run dev, open /, confirm Trending and Popular lists; view data can be seeded in article_daily_views and articles.views.
 - ./vendor/bin/pint: passed. php artisan test: passed (45 tests, 131 assertions).
+## T20 — News details page
+- Status: complete
+- Added published-only `/news/{article:slug}` details route with resource-shaped article props, author information, publish date and time, reading time, safe Markdown body, tags, neutral image fallback, and excerpt/body SEO description.
+- Added related news ranking through a single shared-tag aggregate query with same-category/newest fallbacks; related cards exclude drafts, scheduled articles, duplicates, and the current article.
+- Added accessible responsive in-article image gallery/lightbox, privacy-friendly lazy YouTube embeds, and optional author photo/initials box; category is plain text until the T21 category route exists.
+- View counting calls TrendingService only for published non-HEAD requests; session de-duplication remains in the service.
+- Added T20 feature coverage for visibility, props/media, related ranking/fallbacks, view counting, HEAD behavior, and bounded query count.
+- Browser verification: run `php artisan serve` and `npm run dev`, open a seeded `/news/{slug}` at 375/768/1024/1440px, verify metadata, author, date/time, tags, Markdown, gallery lightbox focus/Esc, videos, and related cards; check a draft/scheduled slug returns 404.
+- ./vendor/bin/pint: passed. npm run build: passed. php artisan test: passed (50 tests, 184 assertions).
