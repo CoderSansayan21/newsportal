@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Models\Video;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ContentSeeder extends Seeder
@@ -86,9 +87,33 @@ class ContentSeeder extends Seeder
         }
 
         $this->addSpecialArticles($categories, $authors);
+        $this->addDailyViews();
         $this->addComments($users);
         $this->addMedia();
         $this->addMisc();
+    }
+
+    private function addDailyViews(): void
+    {
+        $rows = [];
+
+        Article::published()->select('id')->get()->each(function (Article $article) use (&$rows): void {
+            foreach (range(0, 6) as $daysAgo) {
+                $rows[] = [
+                    'article_id' => $article->id,
+                    'date' => now()->subDays($daysAgo)->toDateString(),
+                    'count' => (($article->id + $daysAgo) % 10) + 1,
+                ];
+            }
+        });
+
+        if ($rows !== []) {
+            DB::table('article_daily_views')->upsert(
+                $rows,
+                ['article_id', 'date'],
+                ['count'],
+            );
+        }
     }
 
     private function addSpecialArticles(Collection $categories, Collection $authors): void

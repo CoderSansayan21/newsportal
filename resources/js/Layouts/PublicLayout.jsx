@@ -6,16 +6,6 @@ const navLinks = [
     { label: 'Latest', route: 'latest' },
     { label: 'Trending', route: 'trending' },
     { label: 'Breaking', route: 'breaking' },
-    { label: 'Videos', href: '/videos' },
-    { label: 'Gallery', href: '/gallery' },
-];
-
-const footerLinks = [
-    { label: 'About Us', href: '/about' },
-    { label: 'Contact Us', href: '/contact' },
-    { label: 'FAQ', href: '/faq' },
-    { label: 'Privacy Policy', href: '/privacy-policy' },
-    { label: 'Terms & Conditions', href: '/terms' },
 ];
 
 export default function PublicLayout({ children }) {
@@ -41,13 +31,13 @@ export default function PublicLayout({ children }) {
 
             <header className="sticky top-0 z-40 border-b bg-white">
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-                    <Link href="/" className="text-xl font-bold text-indigo-700">
+                    <Link href={route('home')} className="text-xl font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                         {appName}
                     </Link>
 
                     <nav className="hidden items-center gap-5 md:flex" aria-label="Main">
                         {navLinks.map((l) => (
-                            <Link key={l.route || l.href} href={l.route ? route(l.route) : l.href} className="text-sm font-medium hover:text-indigo-700">
+                            <Link key={l.route || l.href} href={l.route ? route(l.route) : l.href} className="text-sm font-medium hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                                 {l.label}
                             </Link>
                         ))}
@@ -67,18 +57,14 @@ export default function PublicLayout({ children }) {
                             />
                             <button type="submit" className="inline-flex min-h-11 items-center rounded-md bg-indigo-700 px-3 text-sm font-semibold text-white hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">Search</button>
                         </form>
-                        {auth?.user ? (
-                            <Link href="/account/favourites" className="text-sm font-medium">
-                                My Account
-                            </Link>
-                        ) : (
-                            <Link href="/login" className="text-sm font-medium">
+                        {!auth?.user && (
+                            <Link href={route('login')} className="text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                                 Login
                             </Link>
                         )}
                         <button
                             type="button"
-                            className="inline-flex h-11 w-11 items-center justify-center rounded md:hidden"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 md:hidden"
                             aria-label="Toggle menu"
                             aria-expanded={menuOpen}
                             onClick={() => setMenuOpen((v) => !v)}
@@ -95,7 +81,7 @@ export default function PublicLayout({ children }) {
                         <ul className="mx-auto flex max-w-6xl gap-4 overflow-x-auto px-4 py-2 text-sm">
                             {categories.map((c) => (
                                 <li key={c.id} className="shrink-0">
-                                    <Link href={route('category.show', c.slug)} className="hover:text-indigo-700">
+                                    <Link href={route('category.show', c.slug)} className="hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                         {c.name}
                                     </Link>
                                 </li>
@@ -112,7 +98,7 @@ export default function PublicLayout({ children }) {
                             <button type="submit" className="inline-flex min-h-11 items-center rounded-md bg-indigo-700 px-3 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">Search</button>
                         </form>
                         {navLinks.map((l) => (
-                            <Link key={l.route || l.href} href={l.route ? route(l.route) : l.href} className="block py-3 text-base">
+                            <Link key={l.route || l.href} href={l.route ? route(l.route) : l.href} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 {l.label}
                             </Link>
                         ))}
@@ -127,13 +113,6 @@ export default function PublicLayout({ children }) {
             <footer className="border-t bg-white">
                 <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
                     <p>&copy; {new Date().getFullYear()} {appName}</p>
-                    <ul className="flex flex-wrap gap-x-4 gap-y-2">
-                        {footerLinks.map((l) => (
-                            <li key={l.href}>
-                                <Link href={l.href} className="hover:text-indigo-700">{l.label}</Link>
-                            </li>
-                        ))}
-                    </ul>
                 </div>
             </footer>
         </div>

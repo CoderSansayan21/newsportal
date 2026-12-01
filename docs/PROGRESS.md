@@ -60,3 +60,14 @@
 - Browser verification: run `php artisan serve` and `npm run dev`, search from desktop and the mobile menu using normal, empty, multi-word, Unicode, wildcard, and SQL-looking terms; verify `/search` noindex metadata, result navigation, draft exclusion, and 429 throttling. On MySQL/MariaDB, verify MATCH ranking and short/stopword fallback against the existing FULLTEXT index.
 - ./vendor/bin/pint: passed. npm run build: passed. php artisan test: passed (61 tests, 313 assertions).
 - Follow-up: fixed MySQL 1064 errors by omitting the unsupported `ESCAPE` clause on MySQL/MariaDB and retaining explicit `ESCAPE '\\'` only for other drivers; LIKE bindings now escape backslash before `%` and `_`. Focused SQL-shape and literal-character tests added.
+## T23 — Public site review, hardening and tests
+
+- Status: complete
+- Reviewed the public home, details, listing, trending, search, layout, header, and footer flows for published-only visibility, invalid cursors, empty states, view de-duplication, scheduled publication timing, related articles, query bounds, responsive layout, and accessibility.
+- Fixed the public footer and navigation so they only link to routes that exist, and added visible focus states to public navigation controls.
+- Updated `ContentSeeder` to upsert varied `article_daily_views` rows for published articles across the last seven days, making seeded trending data idempotent and non-empty.
+- Confirmed the required article indexes exist: unique slug, status/published_at, category_id, is_featured, and is_breaking; no migration was needed.
+- Added public hardening coverage for empty home/trending states, related-article isolation, scheduled publication boundaries, and per-session view counting.
+- Verification: `npm run build`, `./vendor/bin/pint --dirty --format agent`, and `php artisan test` passed (69 tests, 357 assertions).
+- Manual verification: run `php artisan migrate:fresh --seed`, start `php artisan serve` and `npm run dev`, then check home, `/latest`, `/category/{slug}`, `/breaking`, `/trending`, `/search?q=...`, and `/news/{slug}` at mobile and desktop widths.
+
