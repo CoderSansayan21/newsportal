@@ -11,7 +11,7 @@ export default function AuthorBox({ author }) {
     return (
         <section className="flex gap-4 rounded-lg border bg-white p-4" aria-labelledby="author-heading">
             {author.photo_url ? (
-                <img src={author.photo_url} alt={author.name} className="h-16 w-16 shrink-0 rounded-full object-cover" width="64" height="64" />
+                <img src={author.photo_url} alt={author.name} className="h-16 w-16 shrink-0 rounded-full object-cover" width="64" height="64" loading="lazy" decoding="async" />
             ) : (
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">{initials}</div>
             )}

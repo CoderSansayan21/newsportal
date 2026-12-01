@@ -72,6 +72,7 @@ class SettingService
                 'youtube' => $get('youtube_url', ''),
             ],
             'analytics_id' => $get('google_analytics_id', ''),
+            'recaptcha_site_key' => $get('recaptcha_site_key', '') ?: config('services.recaptcha.site_key'),
             'footer_text' => $get('footer_text', ''),
         ];
     }

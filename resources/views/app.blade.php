@@ -6,6 +6,7 @@
 
         @php($seo = $page['props']['seo'] ?? [])
         @php($site = $page['props']['site'] ?? [])
+        @php($cspNonce = request()->attributes->get('csp_nonce'))
         <title inertia>{{ $seo['title'] ?? (($site['name'] ?? config('app.name', 'Laravel')).' | '.($site['description'] ?? '')) }}</title>
         <meta name="description" content="{{ $seo['description'] ?? ($site['description'] ?? '') }}">
         <link rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}">
@@ -21,12 +22,12 @@
         @if(!empty($seo['author']))<meta property="article:author" content="{{ $seo['author'] }}">@endif
         <link rel="alternate" type="application/rss+xml" title="{{ ($site['name'] ?? config('app.name')).' RSS feed' }}" href="{{ route('feed') }}">
         @foreach($seo['json_ld'] ?? [] as $schema)
-            <script type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+            <script nonce="{{ $cspNonce }}" type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
         @endforeach
         @php($analyticsId = $site['analytics_id'] ?? '')
         @if(is_string($analyticsId) && preg_match('/^(G-|UA-)[A-Za-z0-9-]+$/', $analyticsId))
             <script async src="https://www.googletagmanager.com/gtag/js?id={{ $analyticsId }}"></script>
-            <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ $analyticsId }}');</script>
+            <script nonce="{{ $cspNonce }}">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ $analyticsId }}');</script>
         @endif
 
         <!-- Fonts -->
@@ -34,7 +35,7 @@
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
-        @routes
+        @routes(nonce: $cspNonce)
         @viteReactRefresh
         @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])
         @inertiaHead

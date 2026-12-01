@@ -18,6 +18,6 @@ class AuthorRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['name' => ['required', 'string', 'max:150'], 'bio' => ['nullable', 'string', 'max:5000'], 'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'], 'remove_photo' => ['sometimes', 'boolean']];
+        return ['name' => ['required', 'string', 'max:150'], 'bio' => ['nullable', 'string', 'max:5000'], 'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'dimensions:max_width=5000,max_height=5000', 'max:5120'], 'remove_photo' => ['sometimes', 'boolean']];
     }
 }

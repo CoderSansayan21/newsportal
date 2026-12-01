@@ -28,7 +28,7 @@ class ArticleRequest extends FormRequest
             'on_homepage' => ['boolean'],
             'tag_ids' => ['array'],
             'tag_ids.*' => ['integer', 'exists:tags,id'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'dimensions:max_width=5000,max_height=5000', 'max:5120'],
             'remove_image' => ['sometimes', 'boolean'],
         ];
     }

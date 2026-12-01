@@ -18,48 +18,44 @@ class TrendingService
             return [];
         }
 
-        return Cache::remember(
-            'articles.trending.'.$limit.'.'.$days,
-            self::CACHE_TTL,
-            function () use ($limit, $days): array {
-                $today = now()->toDateString();
-                $from = now()->subDays($days - 1)->toDateString();
+        return $this->remember('articles.trending.'.$limit.'.'.$days, function () use ($limit, $days): array {
+            $today = now()->toDateString();
+            $from = now()->subDays($days - 1)->toDateString();
 
-                $dailyViews = DB::table('article_daily_views')
-                    ->select('article_id')
-                    ->selectRaw('SUM(article_daily_views.count) as period_views')
-                    ->whereBetween('date', [$from, $today])
-                    ->groupBy('article_id');
+            $dailyViews = DB::table('article_daily_views')
+                ->select('article_id')
+                ->selectRaw('SUM(article_daily_views.count) as period_views')
+                ->whereBetween('date', [$from, $today])
+                ->groupBy('article_id');
 
-                return Article::query()
-                    ->published()
-                    ->joinSub($dailyViews, 'daily_views', 'daily_views.article_id', '=', 'articles.id')
-                    ->with([
-                        'category:id,name,slug',
-                        'author:id,name',
-                    ])
-                    ->select([
-                        'articles.id',
-                        'articles.category_id',
-                        'articles.author_id',
-                        'articles.title',
-                        'articles.slug',
-                        'articles.excerpt',
-                        'articles.image',
-                        'articles.published_at',
-                        'articles.views',
-                    ])
-                    ->selectRaw('daily_views.period_views')
-                    ->orderByDesc('daily_views.period_views')
-                    ->latest('articles.published_at')
-                    ->latest('articles.id')
-                    ->limit($limit)
-                    ->get()
-                    ->map(fn (Article $article) => $this->cards->map($article))
-                    ->values()
-                    ->all();
-            },
-        );
+            return Article::query()
+                ->published()
+                ->joinSub($dailyViews, 'daily_views', 'daily_views.article_id', '=', 'articles.id')
+                ->with([
+                    'category:id,name,slug',
+                    'author:id,name',
+                ])
+                ->select([
+                    'articles.id',
+                    'articles.category_id',
+                    'articles.author_id',
+                    'articles.title',
+                    'articles.slug',
+                    'articles.excerpt',
+                    'articles.image',
+                    'articles.published_at',
+                    'articles.views',
+                ])
+                ->selectRaw('daily_views.period_views')
+                ->orderByDesc('daily_views.period_views')
+                ->latest('articles.published_at')
+                ->latest('articles.id')
+                ->limit($limit)
+                ->get()
+                ->map(fn (Article $article) => $this->cards->map($article))
+                ->values()
+                ->all();
+        });
     }
 
     public function popular(int $limit = 5): array
@@ -68,34 +64,31 @@ class TrendingService
             return [];
         }
 
-        return Cache::remember(
-            'articles.popular.'.$limit,
-            self::CACHE_TTL,
-            fn (): array => Article::query()
-                ->published()
-                ->with([
-                    'category:id,name,slug',
-                    'author:id,name',
-                ])
-                ->select([
-                    'id',
-                    'category_id',
-                    'author_id',
-                    'title',
-                    'slug',
-                    'excerpt',
-                    'image',
-                    'published_at',
-                    'views',
-                ])
-                ->orderByDesc('views')
-                ->latest('published_at')
-                ->latest('id')
-                ->limit($limit)
-                ->get()
-                ->map(fn (Article $article) => $this->cards->map($article))
-                ->values()
-                ->all(),
+        return $this->remember('articles.popular.'.$limit, fn (): array => Article::query()
+            ->published()
+            ->with([
+                'category:id,name,slug',
+                'author:id,name',
+            ])
+            ->select([
+                'id',
+                'category_id',
+                'author_id',
+                'title',
+                'slug',
+                'excerpt',
+                'image',
+                'published_at',
+                'views',
+            ])
+            ->orderByDesc('views')
+            ->latest('published_at')
+            ->latest('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (Article $article) => $this->cards->map($article))
+            ->values()
+            ->all(),
         );
     }
 
@@ -128,5 +121,14 @@ class TrendingService
         });
 
         $session->put('viewed_articles', [...$viewedArticles, $articleId]);
+    }
+
+    private function remember(string $key, callable $callback): array
+    {
+        if (Cache::has($key)) {
+            return Cache::get($key);
+        }
+
+        return Cache::lock($key.':lock', 10)->block(3, fn () => Cache::remember($key, self::CACHE_TTL, $callback));
     }
 }

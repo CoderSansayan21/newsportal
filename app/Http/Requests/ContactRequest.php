@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\Recaptcha;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ContactRequest extends FormRequest
@@ -19,6 +20,7 @@ class ContactRequest extends FormRequest
             'subject' => ['nullable', 'string', 'max:150'],
             'message' => ['required', 'string', 'min:10', 'max:2000'],
             'website' => ['nullable', 'string', 'max:100'],
+            'recaptcha_token' => [new Recaptcha],
         ];
     }
 

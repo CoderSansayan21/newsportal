@@ -1,7 +1,7 @@
 import ReactMarkdown from 'react-markdown';
 
 const components = {
-    a: (props) => <a {...props} target="_blank" rel="noopener noreferrer nofollow" />,
+    a: (props) => <a {...props} target="_blank" rel="noopener noreferrer nofollow ugc" />,
 };
 
 /** Raw HTML render aagaadhu, so XSS safe. */

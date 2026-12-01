@@ -2,22 +2,27 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
+import Recaptcha from '@/Components/Recaptcha';
 import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
 export default function Register() {
+    const { site } = usePage().props;
+    const [recaptchaReset, setRecaptchaReset] = useState(0);
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
         password: '',
         password_confirmation: '',
+        recaptcha_token: '',
     });
 
     const submit = (e) => {
         e.preventDefault();
 
         post(route('register'), {
-            onFinish: () => reset('password', 'password_confirmation'),
+            onFinish: () => { reset('password', 'password_confirmation', 'recaptcha_token'); setRecaptchaReset((value) => value + 1); },
         });
     };
 
@@ -64,6 +69,8 @@ export default function Register() {
 
                     <InputError message={errors.email} className="mt-2" />
                 </div>
+
+                {site?.recaptcha_site_key && <><Recaptcha onToken={(token) => setData('recaptcha_token', token)} resetSignal={recaptchaReset} /><InputError message={errors.recaptcha_token} className="mt-2" /></>}
 
                 <div className="mt-4">
                     <InputLabel htmlFor="password" value="Password" />

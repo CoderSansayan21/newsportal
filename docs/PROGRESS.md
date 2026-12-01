@@ -118,3 +118,15 @@
 - Requirements covered: meta tags, Open Graph, sitemap, robots, structured data, RSS, analytics, social links.
 - Verification: `npm run build`, `./vendor/bin/pint`, and `php artisan test` passed (109 tests, 688 assertions); manually check HTML source for `/`, `/latest`, `/category/{slug}`, `/news/{slug}`, `/search`, `/sitemap.xml`, `/robots.txt`, `/feed.xml`, analytics, and social links at 375/768/1024/1440px.
 
+## T29 - Security and performance
+
+- Status: complete
+- Added conditional fail-closed Google reCAPTCHA v2 verification to contact, comments, registration, and newsletter forms with a reusable lazy-loaded React widget and documented environment keys.
+- Added named login/register/public/admin/profile/password rate limiters, Inertia-friendly 429 handling, nonce-based CSP/security headers, production HSTS behavior, safe shared auth props, and route/config/view-cache compatibility.
+- Hardened uploads with MIME and dimension validation, preserved generated ImageService filenames, kept Markdown free of raw HTML, added safe user-content link rel attributes, lazy/async image hints, and guarded trending cache fills with a lock.
+- Added the missing contact-message read index; existing comment, daily-view, subscriber, favourites, banner, page, and FAQ indexes were verified. Production static compression remains a web-server responsibility.
+- Requirements covered: reCAPTCHA, rate limiting, secure headers, XSS/SQLi/CSRF protection, upload safety, caching, lazy loading, indexes.
+- Verification: `php artisan route:cache`, `config:cache`, `view:cache`, `./vendor/bin/pint`, `php artisan test` passed (115 tests, 705 assertions), and `npm run build` passed. Bundle: app JS 373.04 kB / 121.96 kB gzip; reCAPTCHA is a separate 0.98 kB / 0.55 kB gzip chunk.
+- Manual verification: set both reCAPTCHA env keys and test all four forms, inspect public/admin security headers and CSP nonce, exercise 429 responses, test invalid uploads, and check responsive images at 375/768/1024/1440px.
+- Follow-up hardening: public Inertia pages now expose only the authenticated user's display name; privilege and contact fields remain limited to authenticated/admin layouts, with public article prop coverage.
+

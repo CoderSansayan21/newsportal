@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\SubscriberController as AdminSubscriberController
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VideoController;
+use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\ArticleController as PublicArticleController;
@@ -28,44 +29,42 @@ use App\Http\Controllers\Public\ListingController;
 use App\Http\Controllers\Public\NewsletterController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\SearchController;
+use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
-Route::get('/robots.txt', fn () => response("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /search\nDisallow: /account\nDisallow: /login\nDisallow: /register\nDisallow: /password\nDisallow: /verification\nSitemap: ".url('/sitemap.xml')."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']))->name('robots');
+Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/feed.xml', FeedController::class)->name('feed');
 Route::get('/news/{article:slug}', [PublicArticleController::class, 'show'])->name('news.show');
 Route::get('/latest', [ListingController::class, 'latest'])->name('latest');
 Route::get('/category/{category:slug}', [ListingController::class, 'category'])->name('category.show');
 Route::get('/breaking', [ListingController::class, 'breaking'])->name('breaking');
 Route::get('/trending', [ListingController::class, 'trending'])->name('trending');
-Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
+Route::get('/search', SearchController::class)->middleware('throttle:search')->name('search');
 Route::get('/page/{page:slug}', [PageController::class, 'show'])->name('page.show');
 Route::get('/faq', FaqController::class)->name('faq');
 Route::get('/contact', [ContactController::class, 'create'])->name('contact.create');
-Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
-Route::post('/newsletter/subscribe', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.subscribe');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
+Route::post('/newsletter/subscribe', [NewsletterController::class, 'store'])->middleware('throttle:newsletter')->name('newsletter.subscribe');
 
 Route::post('/news/{article:slug}/comments', [CommentController::class, 'store'])
-    ->middleware(['auth', 'throttle:10,1'])->name('news.comments.store');
+    ->middleware(['auth', 'throttle:comment'])->name('news.comments.store');
 Route::post('/news/{article:slug}/favourite', [FavouriteController::class, 'store'])
-    ->middleware('auth')->name('news.favourite');
+    ->middleware(['auth', 'throttle:favourites'])->name('news.favourite');
 
 // Login-ku apram: admin -> admin panel, matha users -> public site
-Route::get('/dashboard', fn (Request $request) => $request->user()->isAdmin()
-    ? to_route('admin.dashboard')
-    : to_route('home'))->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', DashboardRedirectController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/account/favourites', FavouriteIndexController::class)->name('account.favourites');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:profile')->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('throttle:profile')->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin', 'throttle:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::resource('articles', ArticleController::class)->except('show');
     Route::post('categories/quick', [CategoryController::class, 'quick'])->name('categories.quick');

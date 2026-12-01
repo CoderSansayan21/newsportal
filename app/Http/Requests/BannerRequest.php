@@ -16,7 +16,7 @@ class BannerRequest extends FormRequest
     {
         return [
             'title' => ['nullable', 'string', 'max:200'],
-            'image' => [$this->isMethod('post') ? 'required' : 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'image' => [$this->isMethod('post') ? 'required' : 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'dimensions:max_width=5000,max_height=5000', 'max:5120'],
             'remove_image' => ['sometimes', 'boolean'],
             'link_url' => ['nullable', 'url', 'max:1000'],
             'position' => ['required', Rule::in(['top', 'sidebar'])],

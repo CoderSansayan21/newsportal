@@ -23,6 +23,8 @@ export default function ArticleCard({ article, variant = 'default' }) {
                         className="aspect-[16/9] w-full object-cover"
                         width="1200"
                         height="675"
+                        fetchpriority="high"
+                        decoding="async"
                     />
                 ) : (
                     <div className="flex aspect-[16/9] w-full items-center justify-center bg-gray-200 text-sm text-gray-500">
@@ -86,6 +88,7 @@ function CardImage({ article, imageUrl, compact = false }) {
             width={compact ? 112 : 640}
             height={compact ? 80 : 360}
             loading="lazy"
+            decoding="async"
         />
     ) : (
         <div className={compact ? 'flex h-20 w-28 shrink-0 items-center justify-center rounded bg-gray-200 text-center text-xs text-gray-500' : 'flex aspect-[16/9] w-full items-center justify-center bg-gray-200 text-sm text-gray-500'}>

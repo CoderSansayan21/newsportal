@@ -26,13 +26,27 @@ class HandleInertiaRequests extends Middleware
 
     public function share(Request $request): array
     {
+        $user = $request->user();
+        $isAuthenticatedArea = $request->is('profile') || $request->is('admin', 'admin/*');
+        $authUser = $user ? [
+            'name' => $user->name,
+            ...($isAuthenticatedArea ? [
+                'id' => $user->id,
+                'is_admin' => $user->isAdmin(),
+            ] : []),
+            ...($request->is('profile') ? [
+                'email' => $user->email,
+                'email_verified_at' => $user->email_verified_at,
+            ] : []),
+        ] : null;
+
         return [
             ...parent::share($request),
             'seo' => fn () => $this->seo->default($request),
             'site' => $this->settings->site(),
             'appName' => $this->settings->site()['name'],
             'auth' => [
-                'user' => $request->user(),
+                'user' => $authUser,
             ],
             'categories' => Cache::remember(
                 'public.categories',

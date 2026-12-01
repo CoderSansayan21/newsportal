@@ -3,6 +3,7 @@
 use App\Models\Article;
 use App\Models\GalleryItem;
 use App\Models\Tag;
+use App\Models\User;
 use App\Models\Video;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -29,6 +30,22 @@ it('renders a published article with shaped details, media, and seo props', func
         ->where('article.videos.0.youtube_id', 'abc123')
         ->where('article.reading_time', 1)
         ->where('meta_description', 'A useful standfirst.')
+    );
+});
+
+it('does not expose authenticated user privilege data on public article pages', function () {
+    $article = Article::factory()->create();
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->get('/news/'.$article->slug)->assertInertia(fn (Assert $page) => $page
+        ->component('Public/Article')
+        ->where('auth.user.name', $admin->name)
+        ->missing('auth.user.id')
+        ->missing('auth.user.email')
+        ->missing('auth.user.role')
+        ->missing('auth.user.is_admin')
+        ->missing('auth.user.is_active')
+        ->missing('auth.user.password')
     );
 });
 

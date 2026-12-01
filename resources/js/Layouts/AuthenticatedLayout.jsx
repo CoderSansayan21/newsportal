@@ -68,7 +68,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                         >
                                             My favourites
                                         </Dropdown.Link>
-                                        {user.role === 'admin' && <Dropdown.Link
+                                        {user.is_admin && <Dropdown.Link
                                             href={route('admin.dashboard')}
                                         >
                                             Admin panel
@@ -162,7 +162,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             <ResponsiveNavLink href={route('account.favourites')}>
                                 My favourites
                             </ResponsiveNavLink>
-                            {user.role === 'admin' && <ResponsiveNavLink href={route('admin.dashboard')}>Admin panel</ResponsiveNavLink>}
+                            {user.is_admin && <ResponsiveNavLink href={route('admin.dashboard')}>Admin panel</ResponsiveNavLink>}
                             <ResponsiveNavLink href={route('profile.edit')}>
                                 Profile
                             </ResponsiveNavLink>

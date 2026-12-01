@@ -6,6 +6,7 @@ import AuthorBox from '@/Components/AuthorBox';
 import Markdown from '@/Components/Markdown';
 import PublicLayout from '@/Layouts/PublicLayout';
 import VideoEmbed from '@/Components/VideoEmbed';
+import Recaptcha from '@/Components/Recaptcha';
 
 function formatPublishedAt(value) {
     if (!value) return '';
@@ -15,12 +16,13 @@ function formatPublishedAt(value) {
 export default function Article({ article, related = [], comments = [], comment_count = 0, isFavourited = false, meta_description, site_name }) {
     const { auth, flash = {} } = usePage().props;
     const [copied, setCopied] = useState(false);
-    const commentForm = useForm({ body: '' });
+    const [recaptchaReset, setRecaptchaReset] = useState(0);
+    const commentForm = useForm({ body: '', recaptcha_token: '' });
     const shareUrl = route('news.show', article.slug);
 
     const submitComment = (e) => {
         e.preventDefault();
-        commentForm.post(route('news.comments.store', article.slug), { preserveScroll: true, onSuccess: () => commentForm.reset() });
+        commentForm.post(route('news.comments.store', article.slug), { preserveScroll: true, onSuccess: () => commentForm.reset(), onFinish: () => { commentForm.reset('recaptcha_token'); setRecaptchaReset((value) => value + 1); } });
     };
 
     const copyLink = async () => {
@@ -58,7 +60,7 @@ export default function Article({ article, related = [], comments = [], comment_
                         </div>
                     </header>
 
-                    {article.image_url ? <img src={article.image_url} alt={article.title} className="aspect-[16/9] w-full rounded-lg object-cover" width="1200" height="675" /> : <div className="flex aspect-[16/9] w-full items-center justify-center rounded-lg bg-gray-200 text-sm text-gray-500">No image available</div>}
+                    {article.image_url ? <img src={article.image_url} alt={article.title} className="aspect-[16/9] w-full rounded-lg object-cover" width="1200" height="675" fetchPriority="high" decoding="async" /> : <div className="flex aspect-[16/9] w-full items-center justify-center rounded-lg bg-gray-200 text-sm text-gray-500">No image available</div>}
 
                     {article.tags.length > 0 && <div className="flex flex-wrap gap-2" aria-label="Tags">{article.tags.map((tag) => <span key={tag.id} className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700">{tag.name}</span>)}</div>}
 
@@ -79,7 +81,7 @@ export default function Article({ article, related = [], comments = [], comment_
                         <div className="flex items-center justify-between gap-4"><h2 id="comments-heading" className="text-2xl font-bold">Comments <span className="text-base font-normal text-gray-500">({comment_count})</span></h2><form method="post" onSubmit={(e) => { e.preventDefault(); router.post(route('news.favourite', article.slug)); }}><button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}>{isFavourited ? '♥ Saved' : '♡ Save'}</button></form></div>
                         {flash.success && <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">{flash.success}</p>}
                         {comments.length > 0 ? <div className="space-y-4">{comments.map((comment) => <article key={comment.id} className="rounded-lg bg-white p-4 shadow-sm"><div className="flex flex-wrap items-baseline gap-2"><strong>{comment.author}</strong><time className="text-sm text-gray-500" dateTime={comment.created_at}>{relativeTime(comment.created_at)}</time></div><p className="mt-2 whitespace-pre-wrap break-words text-gray-700">{comment.body}</p></article>)}</div> : <p className="text-gray-600">No comments yet. Be the first to join the discussion.</p>}
-                        {auth?.user ? <form onSubmit={submitComment} className="space-y-3"><label htmlFor="comment-body" className="font-semibold">Leave a comment</label><textarea id="comment-body" value={commentForm.data.body} onChange={(e) => commentForm.setData('body', e.target.value)} rows="4" maxLength="1000" className="block w-full rounded-md border-gray-300" placeholder="Share your thoughts" required /><p className="text-sm text-gray-500">{commentForm.data.body.length}/1000</p>{commentForm.errors.body && <p className="text-sm text-red-600">{commentForm.errors.body}</p>}<button type="submit" disabled={commentForm.processing} className="inline-flex min-h-11 rounded-md bg-indigo-700 px-4 py-2 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">Post comment</button></form> : <p><Link href={route('login')} className="font-semibold text-indigo-700 underline focus:outline-none focus:ring-2 focus:ring-indigo-500">Log in to comment</Link></p>}
+                        {auth?.user ? <form onSubmit={submitComment} className="space-y-3"><label htmlFor="comment-body" className="font-semibold">Leave a comment</label><textarea id="comment-body" value={commentForm.data.body} onChange={(e) => commentForm.setData('body', e.target.value)} rows="4" maxLength="1000" className="block w-full rounded-md border-gray-300" placeholder="Share your thoughts" required /><p className="text-sm text-gray-500">{commentForm.data.body.length}/1000</p>{commentForm.errors.body && <p className="text-sm text-red-600">{commentForm.errors.body}</p>}<Recaptcha onToken={(token) => commentForm.setData('recaptcha_token', token)} resetSignal={recaptchaReset} /><button type="submit" disabled={commentForm.processing} className="inline-flex min-h-11 rounded-md bg-indigo-700 px-4 py-2 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">Post comment</button></form> : <p><Link href={route('login')} className="font-semibold text-indigo-700 underline focus:outline-none focus:ring-2 focus:ring-indigo-500">Log in to comment</Link></p>}
                     </div>
                 </article>
 

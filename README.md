@@ -56,3 +56,6 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Security and production defaults
+
+Production deployments should use `APP_ENV=production`, `APP_DEBUG=false`, HTTPS, and a web server with gzip or Brotli enabled for static Vite assets. Session cookies are HTTP-only, SameSite=Lax, and become secure when HTTPS is configured. Optional reCAPTCHA v2 is enabled only when both `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET` are set; the site key may also be configured in the settings table.
