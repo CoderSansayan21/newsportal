@@ -48,6 +48,7 @@ class CategoryService
             } throw $e;
         }
         Cache::forget('public.categories');
+        SitemapService::forget();
     }
 
     private function write(callable $callback): Category
@@ -58,6 +59,7 @@ class CategoryService
             throw ValidationException::withMessages(['name' => 'That category name is already in use.']);
         }
         Cache::forget('public.categories');
+        SitemapService::forget();
 
         return $category;
     }

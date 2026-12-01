@@ -18,6 +18,10 @@ createInertiaApp({
         siteName = props.initialPage.props.site?.name || siteName;
         router.on('success', ({ detail }) => {
             siteName = detail.page.props.site?.name || siteName;
+            const analyticsId = detail.page.props.site?.analytics_id;
+            if (window.gtag && analyticsId) {
+                window.gtag('config', analyticsId, { page_path: detail.page.url });
+            }
         });
         const root = createRoot(el);
 

@@ -23,7 +23,7 @@ class ArticleService
         $path = $image ? $this->images->store($image, 'articles') : null;
 
         try {
-            return retry(
+            $article = retry(
                 3,
                 fn () => DB::transaction(function () use ($data, $path) {
                     $article = Article::create([
@@ -39,6 +39,9 @@ class ArticleService
                 0,
                 fn (Throwable $e) => $e instanceof UniqueConstraintViolationException,
             );
+            SitemapService::forget();
+
+            return $article;
         } catch (Throwable $e) {
             $this->images->delete($path); // DB fail aanaa orphan file irukkaadhu
             throw $e;
@@ -70,6 +73,7 @@ class ArticleService
         if ($newPath !== $oldPath) {
             $this->images->delete($oldPath);
         }
+        SitemapService::forget();
 
         return $article->refresh();
     }
@@ -81,6 +85,7 @@ class ArticleService
         $article->delete(); // FK cascade: tags pivot, comments, gallery rows
 
         $files->each(fn (?string $path) => $this->images->delete($path));
+        SitemapService::forget();
     }
 
     /** `base`, `base-2`, `base-3`... Oru query la taken slugs paathu next free slug. */

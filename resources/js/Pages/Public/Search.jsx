@@ -10,10 +10,7 @@ export default function Search({ term = '', searched = false, articles = { items
 
     return (
         <PublicLayout>
-            <Head title={`${title} | ${site?.name}`}>
-                <meta name="description" content="Search published news from the site." />
-                <meta name="robots" content="noindex" />
-            </Head>
+            <Head title={title + ' | ' + site?.name} />
 
             <div className="space-y-8">
                 <header className="space-y-2">

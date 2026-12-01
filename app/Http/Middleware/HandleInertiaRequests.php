@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Comment;
 use App\Models\ContactMessage;
 use App\Services\PageService;
+use App\Services\SeoService;
 use App\Services\SettingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -16,7 +17,7 @@ class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
 
-    public function __construct(private SettingService $settings, private PageService $pages) {}
+    public function __construct(private SettingService $settings, private PageService $pages, private SeoService $seo) {}
 
     public function version(Request $request): ?string
     {
@@ -27,6 +28,7 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'seo' => fn () => $this->seo->default($request),
             'site' => $this->settings->site(),
             'appName' => $this->settings->site()['name'],
             'auth' => [

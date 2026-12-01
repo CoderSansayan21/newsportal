@@ -21,6 +21,7 @@ class PageService
             'is_published' => (bool) ($data['is_published'] ?? false),
         ]));
         Cache::forget(self::CACHE_KEY);
+        SitemapService::forget();
 
         return $page;
     }
@@ -33,6 +34,7 @@ class PageService
             'is_published' => (bool) ($data['is_published'] ?? false),
         ]));
         Cache::forget(self::CACHE_KEY);
+        SitemapService::forget();
 
         return $page->refresh();
     }
@@ -41,6 +43,7 @@ class PageService
     {
         $page->delete();
         Cache::forget(self::CACHE_KEY);
+        SitemapService::forget();
     }
 
     /** @return array<int, array{id: int, slug: string, title: string}> */

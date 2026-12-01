@@ -108,3 +108,13 @@
 - Added T27 feature coverage for authorization, CRUD/slugs, deletion integrity, quick-add, validation, and author photo replacement.
 - Verification: run `npm run build`, `./vendor/bin/pint`, and Pest with testing SQLite; manually check taxonomy CRUD, article quick-add/tag chips, and upload replace/remove flows at 375/768/1024/1440px.
 
+## T28 - SEO and marketing
+
+- Status: complete
+- Added server-rendered SEO props and escaped meta tags for title, description, canonical, robots, Open Graph, Twitter, article metadata, RSS alternate link, and settings-backed default OG image.
+- Added JSON-LD WebSite/SearchAction, NewsArticle, and breadcrumb schemas with safe JSON_HEX_TAG encoding; removed conflicting public client meta tags while retaining SPA title updates.
+- Added cached, bounded published-only sitemap.xml, dynamic robots.txt, and a 20-item RSS feed reusing the published listing query; sitemap cache invalidates on article, category, and page writes.
+- Added validated settings-backed Google Analytics with Inertia navigation page views and conditional social links in the public footer.
+- Requirements covered: meta tags, Open Graph, sitemap, robots, structured data, RSS, analytics, social links.
+- Verification: `npm run build`, `./vendor/bin/pint`, and `php artisan test` passed (109 tests, 688 assertions); manually check HTML source for `/`, `/latest`, `/category/{slug}`, `/news/{slug}`, `/search`, `/sitemap.xml`, `/robots.txt`, `/feed.xml`, analytics, and social links at 375/768/1024/1440px.
+

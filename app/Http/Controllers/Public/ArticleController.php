@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Services\ArticleDetailsService;
+use App\Services\SeoService;
 use App\Services\TrendingService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -17,6 +18,7 @@ class ArticleController extends Controller
         string $article,
         ArticleDetailsService $details,
         TrendingService $trending,
+        SeoService $seo,
     ): Response {
         $article = Article::query()
             ->published()
@@ -37,6 +39,6 @@ class ArticleController extends Controller
             $trending->recordView($article);
         }
 
-        return Inertia::render('Public/Article', $details->data($article, $request->user()));
+        return Inertia::render('Public/Article', [...$details->data($article, $request->user()), 'seo' => $seo->article($request, $article)]);
     }
 }

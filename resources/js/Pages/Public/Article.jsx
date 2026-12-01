@@ -43,9 +43,7 @@ export default function Article({ article, related = [], comments = [], comment_
 
     return (
         <PublicLayout>
-            <Head title={`${article.title} | ${site_name}`}>
-                <meta name="description" content={meta_description} />
-            </Head>
+            <Head title={article.title + ' | ' + site_name} />
 
             <div className="grid min-w-0 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
                 <article className="min-w-0 max-w-[75ch] space-y-8">

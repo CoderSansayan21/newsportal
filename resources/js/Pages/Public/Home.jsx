@@ -18,9 +18,7 @@ export default function Home({
 
     return (
         <PublicLayout>
-            <Head title="Home">
-                <meta name="description" content={site?.description || 'Read the latest news from the site.'} />
-            </Head>
+            <Head title="Home" />
 
             <div className="space-y-10">
                 {banners.top?.map((banner) => <Banner key={banner.id} banner={banner} />)}

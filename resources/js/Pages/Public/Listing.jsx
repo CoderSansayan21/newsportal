@@ -9,9 +9,7 @@ export default function Listing({ title, description, seoTitle = title, articles
 
     return (
         <PublicLayout>
-            <Head title={`${seoTitle} | ${site?.name}`}>
-                <meta name="description" content={description} />
-            </Head>
+            <Head title={seoTitle + ' | ' + site?.name} />
 
             <div className="space-y-8">
                 <header className="space-y-2">

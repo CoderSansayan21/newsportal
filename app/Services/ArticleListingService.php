@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\Category;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\Cursor;
+use Illuminate\Support\Collection;
 use UnexpectedValueException;
 
 class ArticleListingService
@@ -50,6 +51,12 @@ class ArticleListingService
             'items' => $this->trending->trending(limit: 20, days: 7),
             'links' => ['next' => null, 'previous' => null],
         ];
+    }
+
+    /** @return Collection<int, Article> */
+    public function feedArticles()
+    {
+        return $this->publishedQuery()->addSelect('body')->limit(20)->get();
     }
 
     /**

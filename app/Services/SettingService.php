@@ -71,6 +71,7 @@ class SettingService
                 'instagram' => $get('instagram_url', ''),
                 'youtube' => $get('youtube_url', ''),
             ],
+            'analytics_id' => $get('google_analytics_id', ''),
             'footer_text' => $get('footer_text', ''),
         ];
     }

@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\SubscriberController as AdminSubscriberController
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VideoController;
+use App\Http\Controllers\FeedController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\ArticleController as PublicArticleController;
 use App\Http\Controllers\Public\CommentController;
@@ -27,10 +28,14 @@ use App\Http\Controllers\Public\ListingController;
 use App\Http\Controllers\Public\NewsletterController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\SearchController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', fn () => response("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /search\nDisallow: /account\nDisallow: /login\nDisallow: /register\nDisallow: /password\nDisallow: /verification\nSitemap: ".url('/sitemap.xml')."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']))->name('robots');
+Route::get('/feed.xml', FeedController::class)->name('feed');
 Route::get('/news/{article:slug}', [PublicArticleController::class, 'show'])->name('news.show');
 Route::get('/latest', [ListingController::class, 'latest'])->name('latest');
 Route::get('/category/{category:slug}', [ListingController::class, 'category'])->name('category.show');
