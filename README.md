@@ -4,9 +4,9 @@ News Portal is a generic, settings-driven news site built for public reading, co
 
 ## Features
 
-- Public: responsive home, latest, breaking, trending, category, article, search, FAQ, contact, and Markdown content pages.
-- News: scheduled publication, featured/breaking/home placement, tags, authors, related stories, galleries, YouTube videos, comments, favourites, sharing, and view-based trending.
-- Editorial: articles, categories, tags, authors, comments, users, banners, gallery, videos, pages, FAQs, settings, contact messages, subscribers, dashboard statistics, CSV export, and safe media replacement.
+- Public: responsive home, latest, breaking, trending, category index and category listings, videos, gallery, article, search, FAQ, contact, and Markdown content pages.
+- News: scheduled publication, featured/breaking/home placement, tags, authors, related stories, click-to-play YouTube videos, accessible galleries/lightboxes, comments, favourites, sharing, and view-based trending.
+- Editorial: articles, categories, tags, authors, comments, users, banners, gallery, videos, pages, FAQs, settings, contact messages, subscribers, dashboard statistics, CSV export, safe media replacement, and an admin-panel link in the authenticated user menu.
 - Marketing: server-rendered SEO metadata, canonical URLs, Open Graph/Twitter cards, JSON-LD, sitemap, robots, RSS, analytics, and settings-backed social links.
 
 ## Stack
@@ -40,6 +40,8 @@ Form Requests enforce authorization and validation; CSRF, Eloquent bindings, esc
 
 Public queries eager-load only required data and use short TTL caches, indexed filters, cursor pagination, thumbnails, lazy/async images, a high-priority article hero image, and a lock around trending cache fills. Production static compression should be provided by the web server (gzip/Brotli).
 
+Public media uses lazy thumbnails, click-to-play video iframes, published-only article links, and settings-backed SEO titles/canonicals. The neutral SVG favicon and shared site-name branding prevent framework branding in the browser.
+
 ## Setup
 
 Requirements: PHP 8.3+, Composer, Node.js/npm, SQLite for tests, and MySQL 8 for production search.
@@ -58,7 +60,7 @@ php artisan serve
 
 Set `APP_NAME`, `APP_URL`, database values, `APP_TIMEZONE`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `.env`. The seeded admin uses those credentials. Set both `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET` to enable reCAPTCHA; leave both empty to disable it. Configure the remaining site values in the admin settings screen.
 
-Run the suite with `php artisan test`; formatting is checked with `./vendor/bin/pint --test`. The repository currently contains 114 feature/unit tests covering public visibility, auth, user features, content management, taxonomy, admin operations, security, search, uploads, caching, and performance-sensitive query paths.
+Run the suite with `php artisan test`; formatting is checked with `./vendor/bin/pint --test`. The repository currently contains 126 feature/unit tests covering public visibility, auth, user features, content management, taxonomy, videos, gallery, categories, admin operations, security, search, uploads, caching, and performance-sensitive query paths.
 
 ## Deployment
 
