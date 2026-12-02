@@ -191,3 +191,9 @@
 - Added menu close handling for outside clicks, Escape, and Inertia navigation; the admin layout exposes a visible View site link.
 - Verification: run `./vendor/bin/pint`, `php artisan test`, and `npm run build`; manually check admin, normal-user, and guest menus at 375px and desktop widths.
 
+## T31 - Stability fixes (final verification)
+- Confirmed Laravel Boost is absent from Composer, vendor, providers, routes, and browser output; cleared optimized caches.
+- Hardened the shared reCAPTCHA script promise for existing scripts, load failures, ready timing, StrictMode remounts, widget cleanup, and safe reset/render calls; newsletter activation remains lazy.
+- Confirmed dashboard list props are sequential cached arrays with friendly empty states, local HTTP security headers do not force HTTPS, and React image priority attributes are lowercase.
+- Verification: `./vendor/bin/pint`, `php artisan test` (120 tests, 825 assertions), and `npm run build` passed; `php artisan route:list` has no `/_boost` route.
+

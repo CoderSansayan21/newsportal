@@ -7,53 +7,65 @@ function loadRecaptcha() {
     if (recaptchaPromise) return recaptchaPromise;
 
     recaptchaPromise = new Promise((resolve) => {
+        let settled = false;
+        let poll;
+        let timeout;
+
+        const finish = (grecaptcha) => {
+            if (settled) return;
+            settled = true;
+            if (poll) window.clearInterval(poll);
+            if (timeout) window.clearTimeout(timeout);
+            resolve(grecaptcha);
+        };
+
+        const resolveWhenReady = () => {
+            try {
+                const grecaptcha = window.grecaptcha;
+                if (!grecaptcha || typeof grecaptcha.render !== 'function') return false;
+
+                if (typeof grecaptcha.ready === 'function') {
+                    grecaptcha.ready(() => {
+                        try {
+                            const readyApi = window.grecaptcha;
+                            finish(readyApi && typeof readyApi.render === 'function' ? readyApi : null);
+                        } catch {
+                            finish(null);
+                        }
+                    });
+                } else {
+                    finish(grecaptcha);
+                }
+
+                return true;
+            } catch {
+                finish(null);
+                return true;
+            }
+        };
+
         try {
             const existing = document.getElementById('recaptcha-script');
             const script = existing || document.createElement('script');
-            const ready = () => {
-                try {
-                    const grecaptcha = window.grecaptcha;
-                    if (!grecaptcha || typeof grecaptcha.render !== 'function') {
-                        resolve(null);
-                        return;
-                    }
+            const onLoad = () => resolveWhenReady();
 
-                    if (typeof grecaptcha.ready === 'function') {
-                        grecaptcha.ready(() => {
-                            try {
-                                const readyApi = window.grecaptcha;
-                                resolve(readyApi && typeof readyApi.render === 'function' ? readyApi : null);
-                            } catch {
-                                resolve(null);
-                            }
-                        });
-                    } else {
-                        resolve(grecaptcha);
-                    }
-                } catch {
-                    resolve(null);
-                }
-            };
+            script.addEventListener('load', onLoad, { once: true });
+            script.addEventListener('error', () => finish(null), { once: true });
 
-            if (existing) {
-                if (typeof window.grecaptcha?.render === 'function') {
-                    ready();
-                } else {
-                    existing.addEventListener('load', ready, { once: true });
-                    existing.addEventListener('error', () => resolve(null), { once: true });
-                }
-                return;
+            if (!existing) {
+                script.id = 'recaptcha-script';
+                script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
+                script.async = true;
+                script.defer = true;
+                document.head.appendChild(script);
             }
 
-            script.id = 'recaptcha-script';
-            script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
-            script.async = true;
-            script.defer = true;
-            script.onload = ready;
-            script.onerror = () => resolve(null);
-            document.head.appendChild(script);
+            if (!resolveWhenReady()) {
+                poll = window.setInterval(resolveWhenReady, 50);
+                timeout = window.setTimeout(() => finish(null), 10000);
+            }
         } catch {
-            resolve(null);
+            finish(null);
         }
     });
 
