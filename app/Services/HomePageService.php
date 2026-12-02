@@ -12,6 +12,7 @@ class HomePageService
     public function __construct(
         private TrendingService $trending,
         private ArticleCardMapper $cards,
+        private VideoService $videos,
     ) {}
 
     public function data(): array
@@ -80,6 +81,7 @@ class HomePageService
             'latest' => $latest->map(fn (Article $article) => $this->cards->map($article))->values()->all(),
             'trending' => $this->trending->trending(),
             'popular' => $this->trending->popular(),
+            'videos' => $this->videos->latest(4),
             'categoryBlocks' => $categoryBlocks,
             'banners' => [
                 'top' => $banners->where('position', 'top')->values()->all(),

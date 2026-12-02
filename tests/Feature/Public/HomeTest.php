@@ -79,7 +79,7 @@ it('keeps homepage query count bounded as article count grows', function () {
 
     $this->get('/')->assertOk();
 
-    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(12);
+    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(13);
 });
 
 it('shares navigation categories as a cached resource-shaped prop', function () {

@@ -2,6 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import ArticleCard from '@/Components/ArticleCard';
 import PublicLayout from '@/Layouts/PublicLayout';
 import SectionHeading from '@/Components/SectionHeading';
+import VideoCard from '@/Components/VideoCard';
 
 export default function Home({
     breaking = [],
@@ -10,6 +11,7 @@ export default function Home({
     latest = [],
     trending = [],
     popular = [],
+    videos = [],
     categoryBlocks = [],
     banners = { top: [], sidebar: [] },
 }) {
@@ -71,6 +73,15 @@ export default function Home({
                                         <SectionHeading id="latest-heading">Latest news</SectionHeading>
                                         <div className="grid gap-5 sm:grid-cols-2">
                                             {latest.map((article) => <ArticleCard key={article.id} article={article} />)}
+                                        </div>
+                                    </section>
+                                )}
+
+                                {videos.length > 0 && (
+                                    <section aria-labelledby="videos-heading">
+                                        <SectionHeading id="videos-heading" href={route('videos.index')} linkLabel="View all videos">Videos</SectionHeading>
+                                        <div className="grid gap-5 sm:grid-cols-2">
+                                            {videos.map((video) => <VideoCard key={video.id} video={video} />)}
                                         </div>
                                     </section>
                                 )}

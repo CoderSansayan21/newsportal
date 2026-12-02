@@ -197,3 +197,10 @@
 - Confirmed dashboard list props are sequential cached arrays with friendly empty states, local HTTP security headers do not force HTTPS, and React image priority attributes are lowercase.
 - Verification: `./vendor/bin/pint`, `php artisan test` (120 tests, 825 assertions), and `npm run build` passed; `php artisan route:list` has no `/_boost` route.
 
+## T35 - Public videos and gallery
+- Added public `/videos` and `/gallery` pages with stable paginated public services, published-only linked article props, empty states, SEO props, and sitemap entries.
+- Added shared click-to-play VideoCard with lazy YouTube thumbnails, reusable article-detail videos, four latest home videos, and responsive navigation/footer links.
+- Added a responsive gallery grid with lazy thumbnails, full-size accessible lightbox, Escape/arrow navigation, previous/next controls, focus trapping, captions, and published-story links.
+- Added CSP permission for `i.ytimg.com`; existing `youtube-nocookie.com` frame permission remains scoped to the required host.
+- Verification: `./vendor/bin/pint`, `php artisan test`, and `npm run build`; manually check `/videos`, `/gallery`, home media section, article media, pagination, lightbox keyboard controls, and responsive widths 375/768/1024/1440px.
+
