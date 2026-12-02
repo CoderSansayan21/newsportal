@@ -30,9 +30,9 @@ class HandleInertiaRequests extends Middleware
         $isAuthenticatedArea = $request->is('profile') || $request->is('admin', 'admin/*');
         $authUser = $user ? [
             'name' => $user->name,
+            'is_admin' => $user->isAdmin(),
             ...($isAuthenticatedArea ? [
                 'id' => $user->id,
-                'is_admin' => $user->isAdmin(),
             ] : []),
             ...($request->is('profile') ? [
                 'email' => $user->email,

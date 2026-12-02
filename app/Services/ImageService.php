@@ -29,6 +29,20 @@ class ImageService
         return $path;
     }
 
+    public function storeFavicon(UploadedFile $file): string
+    {
+        $extension = match ($file->getMimeType()) {
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            default => 'ico',
+        };
+        $path = 'branding/'.Str::uuid().'.'.$extension;
+
+        Storage::disk(self::DISK)->putFileAs('branding', $file, basename($path));
+
+        return $path;
+    }
+
     /** Main image + thumbnail rendaiyum delete pannum. Null / external URL na onnum pannaadhu. */
     public function delete(?string $path): void
     {

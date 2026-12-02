@@ -12,7 +12,7 @@ class SettingService
     public const KEYS = [
         'site_name', 'site_tagline', 'site_description', 'contact_email', 'contact_phone',
         'contact_address', 'facebook_url', 'x_url', 'instagram_url', 'youtube_url',
-        'google_analytics_id', 'recaptcha_site_key', 'footer_text',
+        'google_analytics_id', 'recaptcha_site_key', 'footer_text', 'favicon',
     ];
 
     private const CACHE_KEY = 'site.settings';
@@ -74,6 +74,7 @@ class SettingService
             'analytics_id' => $get('google_analytics_id', ''),
             'recaptcha_site_key' => $get('recaptcha_site_key', '') ?: config('services.recaptcha.site_key'),
             'footer_text' => $get('footer_text', ''),
+            'favicon' => $get('favicon') ? ImageService::url($get('favicon')) : null,
         ];
     }
 }

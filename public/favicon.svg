@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Newspaper">
+  <rect width="64" height="64" rx="10" fill="#1f2937"/>
+  <path d="M14 13h36v38H14zM21 22h22M21 30h22M21 38h14M21 45h10" fill="none" stroke="#f9fafb" stroke-width="4" stroke-linecap="round"/>
+</svg>

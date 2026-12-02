@@ -44,11 +44,26 @@ it('applies recaptcha to the four public forms when enabled', function () {
 });
 
 it('adds security headers and does not expose the full authenticated user on public pages', function () {
+    app()->detectEnvironment(fn () => 'local');
     $response = $this->get('/');
 
     $response->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
         ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
-        ->assertHeader('Content-Security-Policy');
+        ->assertHeader('Content-Security-Policy')
+        ->assertHeaderMissing('Strict-Transport-Security');
+
+    expect($response->headers->get('Content-Security-Policy'))
+        ->not->toContain('upgrade-insecure-requests');
+});
+
+it('adds transport security directives only for secure production requests', function () {
+    app()->detectEnvironment(fn () => 'production');
+
+    $response = $this->get('https://localhost/');
+
+    $response->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    expect($response->headers->get('Content-Security-Policy'))
+        ->toContain('upgrade-insecure-requests');
 });

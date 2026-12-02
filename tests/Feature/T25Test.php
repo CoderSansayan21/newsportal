@@ -7,7 +7,9 @@ use App\Models\Setting;
 use App\Models\Subscriber;
 use App\Models\User;
 use App\Services\SettingService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('lets admins update allow-listed settings and shares the new site name', function () {
@@ -104,4 +106,45 @@ it('falls back to the configured app name when the site name is empty', function
     app(SettingService::class)->set('site_name', '');
 
     $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.name', config('app.name')));
+});
+
+it('shares the configured site identity and uses a neutral favicon by default', function () {
+    Cache::forget('site.settings');
+    Setting::updateOrCreate(['key' => 'site_name'], ['value' => 'Daily Pulse']);
+    Setting::updateOrCreate(['key' => 'site_tagline'], ['value' => 'Clear news']);
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page->where('site.name', 'Daily Pulse'));
+    $this->get('/')->assertSee('rel="icon" href="/favicon.svg" type="image/svg+xml"', false);
+});
+
+it('uploads, replaces, removes, and validates the favicon setting', function () {
+    Storage::fake('public');
+    $admin = User::factory()->admin()->create();
+
+    $first = UploadedFile::fake()->create('first.png', 100, 'image/png');
+    $this->actingAs($admin)->put('/admin/settings', ['favicon' => $first])->assertRedirect();
+    $oldPath = Setting::where('key', 'favicon')->value('value');
+    Storage::disk('public')->assertExists($oldPath);
+    $this->get('/')->assertSee('rel="icon" href="'.Storage::disk('public')->url($oldPath).'"', false);
+
+    $second = UploadedFile::fake()->create('second.webp', 100, 'image/webp');
+    $this->actingAs($admin)->put('/admin/settings', ['favicon' => $second])->assertRedirect();
+    $newPath = Setting::where('key', 'favicon')->value('value');
+    Storage::disk('public')->assertMissing($oldPath);
+    Storage::disk('public')->assertExists($newPath);
+
+    $this->actingAs($admin)->put('/admin/settings', ['remove_favicon' => true])->assertRedirect();
+    expect(Setting::where('key', 'favicon')->value('value'))->toBe('');
+    Storage::disk('public')->assertMissing($newPath);
+    $this->actingAs($admin)->put('/admin/settings', ['favicon' => UploadedFile::fake()->create('bad.svg', 100, 'image/svg+xml')])->assertSessionHasErrors('favicon');
+    $this->actingAs($admin)->put('/admin/settings', ['favicon' => UploadedFile::fake()->create('large.png', 1025, 'image/png')])->assertSessionHasErrors('favicon');
+});
+
+it('does not render framework branding in public, auth, or admin titles', function () {
+    Cache::forget('site.settings');
+    Setting::updateOrCreate(['key' => 'site_name'], ['value' => 'Daily Pulse']);
+
+    $this->get('/')->assertDontSee('Laravel');
+    $this->get('/login')->assertDontSee('Laravel')->assertSee('<title inertia>Log in | Daily Pulse</title>', false);
+    $this->actingAs(User::factory()->admin()->create())->get('/admin')->assertDontSee('Laravel')->assertSee('<title inertia>Dashboard | Admin | Daily Pulse</title>', false);
 });

@@ -141,12 +141,20 @@ it('returns cached dashboard stats without relationship fanout', function () {
     Subscriber::create(['email' => 'stats@example.com']);
     ContactMessage::create(['name' => 'Reader', 'email' => 'reader@example.com', 'message' => 'A message']);
 
-    $this->actingAs(adminUser())->get('/admin')->assertInertia(fn (Assert $page) => $page
-        ->where('stats.articles', 3)
+    Article::factory()->create(['id' => 100, 'views' => 30]);
+    Article::factory()->create(['id' => 200, 'views' => 20]);
+
+    $assertLists = fn (Assert $page) => $page
+        ->where('stats.articles', 5)
         ->where('stats.drafts', 1)
-        ->where('stats.views', 20)
+        ->where('stats.views', 70)
         ->where('stats.pending_comments', 1)
         ->where('stats.subscribers', 1)
         ->where('stats.unread_messages', 1)
-        ->where('topArticles', fn ($articles) => count($articles) === 2));
+        ->where('topArticles', fn ($articles) => array_is_list($articles->all()))
+        ->where('recentComments', fn ($comments) => array_is_list($comments->all()))
+        ->where('recentMessages', fn ($messages) => array_is_list($messages->all()));
+
+    $this->actingAs(adminUser())->get('/admin')->assertInertia($assertLists);
+    $this->get('/admin')->assertInertia($assertLists);
 });

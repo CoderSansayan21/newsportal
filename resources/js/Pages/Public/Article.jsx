@@ -13,7 +13,7 @@ function formatPublishedAt(value) {
     return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 }
 
-export default function Article({ article, related = [], comments = [], comment_count = 0, isFavourited = false, meta_description, site_name }) {
+export default function Article({ article, related = [], comments = [], comment_count = 0, isFavourited = false, meta_description }) {
     const { auth, flash = {} } = usePage().props;
     const [copied, setCopied] = useState(false);
     const [recaptchaReset, setRecaptchaReset] = useState(0);
@@ -45,7 +45,7 @@ export default function Article({ article, related = [], comments = [], comment_
 
     return (
         <PublicLayout>
-            <Head title={article.title + ' | ' + site_name} />
+            <Head title={article.title} />
 
             <div className="grid min-w-0 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
                 <article className="min-w-0 max-w-[75ch] space-y-8">
@@ -60,7 +60,7 @@ export default function Article({ article, related = [], comments = [], comment_
                         </div>
                     </header>
 
-                    {article.image_url ? <img src={article.image_url} alt={article.title} className="aspect-[16/9] w-full rounded-lg object-cover" width="1200" height="675" fetchPriority="high" decoding="async" /> : <div className="flex aspect-[16/9] w-full items-center justify-center rounded-lg bg-gray-200 text-sm text-gray-500">No image available</div>}
+                    {article.image_url ? <img src={article.image_url} alt={article.title} className="aspect-[16/9] w-full rounded-lg object-cover" width="1200" height="675" fetchpriority="high" decoding="async" /> : <div className="flex aspect-[16/9] w-full items-center justify-center rounded-lg bg-gray-200 text-sm text-gray-500">No image available</div>}
 
                     {article.tags.length > 0 && <div className="flex flex-wrap gap-2" aria-label="Tags">{article.tags.map((tag) => <span key={tag.id} className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700">{tag.name}</span>)}</div>}
 

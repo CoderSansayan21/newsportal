@@ -5,10 +5,19 @@ import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 
-let siteName = import.meta.env.VITE_APP_NAME || 'Laravel';
+let siteName = '';
+
+const formatTitle = (title) => {
+    if (!siteName) return title;
+    if (window.location.pathname.startsWith('/admin')) {
+        return title.includes(` | Admin | ${siteName}`) ? title : `${title} | Admin | ${siteName}`;
+    }
+
+    return title.includes(siteName) ? title : `${title} | ${siteName}`;
+};
 
 createInertiaApp({
-    title: (title) => title.includes(siteName) ? title : `${title} | ${siteName}`,
+    title: formatTitle,
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.jsx`,

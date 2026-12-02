@@ -31,9 +31,41 @@ class DashboardService
                     'subscribers' => Subscriber::count(),
                     'unread_messages' => ContactMessage::where('is_read', false)->count(),
                 ],
-                'topArticles' => Article::published()->orderByDesc('views')->limit(5)->get(['id', 'title', 'views']),
-                'recentComments' => Comment::with(['user:id,name', 'article:id,title'])->latest()->limit(5)->get(),
-                'recentMessages' => ContactMessage::latest()->limit(5)->get(['id', 'name', 'subject', 'is_read', 'created_at']),
+                'topArticles' => Article::published()
+                    ->orderByDesc('views')
+                    ->limit(5)
+                    ->get(['id', 'title', 'views'])
+                    ->map(fn (Article $article): array => [
+                        'id' => $article->id,
+                        'title' => $article->title,
+                        'views' => (int) $article->views,
+                    ])
+                    ->values()
+                    ->all(),
+                'recentComments' => Comment::with(['user:id,name', 'article:id,title'])
+                    ->latest()
+                    ->limit(5)
+                    ->get()
+                    ->map(fn (Comment $comment): array => [
+                        'id' => $comment->id,
+                        'body' => $comment->body,
+                        'status' => $comment->status->value,
+                        'user' => $comment->user ? ['name' => $comment->user->name] : null,
+                        'article' => $comment->article ? ['title' => $comment->article->title] : null,
+                    ])
+                    ->values()
+                    ->all(),
+                'recentMessages' => ContactMessage::latest()
+                    ->limit(5)
+                    ->get(['id', 'name', 'subject', 'is_read', 'created_at'])
+                    ->map(fn (ContactMessage $message): array => [
+                        'id' => $message->id,
+                        'name' => $message->name,
+                        'subject' => $message->subject,
+                        'is_read' => $message->is_read,
+                    ])
+                    ->values()
+                    ->all(),
             ];
         });
     }

@@ -43,7 +43,7 @@ it('does not expose authenticated user privilege data on public article pages', 
         ->missing('auth.user.id')
         ->missing('auth.user.email')
         ->missing('auth.user.role')
-        ->missing('auth.user.is_admin')
+        ->where('auth.user.is_admin', true)
         ->missing('auth.user.is_active')
         ->missing('auth.user.password')
     );

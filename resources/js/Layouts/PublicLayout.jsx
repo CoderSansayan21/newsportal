@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
+import Dropdown from '@/Components/Dropdown';
+import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import Recaptcha from '@/Components/Recaptcha';
 
 const navLinks = [
@@ -13,11 +15,37 @@ export default function PublicLayout({ children }) {
     const { auth, site, categories = [], pages = [], term: searchTerm = '', flash = {} } = usePage().props;
     const [menuOpen, setMenuOpen] = useState(false);
     const [accountOpen, setAccountOpen] = useState(false);
+    const accountMenuRef = useRef(null);
     const [query, setQuery] = useState('');
     const [recaptchaReset, setRecaptchaReset] = useState(0);
+    const [newsletterRecaptchaActive, setNewsletterRecaptchaActive] = useState(false);
     const newsletter = useForm({ email: '', recaptcha_token: '' });
 
     useEffect(() => setQuery(searchTerm), [searchTerm]);
+
+    useEffect(() => {
+        const closeAccountMenu = (event) => {
+            if (event.key === 'Escape' || (accountMenuRef.current && !accountMenuRef.current.contains(event.target))) {
+                setAccountOpen(false);
+            }
+        };
+
+        document.addEventListener('keydown', closeAccountMenu);
+        document.addEventListener('mousedown', closeAccountMenu);
+
+        return () => {
+            document.removeEventListener('keydown', closeAccountMenu);
+            document.removeEventListener('mousedown', closeAccountMenu);
+        };
+    }, []);
+
+    useEffect(() => router.on('navigate', () => setAccountOpen(false)), []);
+
+    const accountLinks = [
+        ...(auth?.user?.is_admin ? [{ label: 'Admin panel', href: route('admin.dashboard') }] : []),
+        { label: 'My favourites', href: route('account.favourites') },
+        { label: 'Profile', href: route('profile.edit') },
+    ];
 
     const submitSearch = (e) => {
         e.preventDefault();
@@ -70,7 +98,7 @@ export default function PublicLayout({ children }) {
                             />
                             <button type="submit" className="inline-flex min-h-11 items-center rounded-md bg-indigo-700 px-3 text-sm font-semibold text-white hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">Search</button>
                         </form>
-                        {!auth?.user ? <div className="flex items-center gap-3"><Link href={route('login')} className="text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Login</Link><Link href={route('register')} className="text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Register</Link></div> : <div className="relative hidden sm:block"><button type="button" onClick={() => setAccountOpen((value) => !value)} aria-expanded={accountOpen} className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">{auth.user.name}<span className="ml-2" aria-hidden="true">⌄</span></button>{accountOpen && <div className="absolute right-0 z-50 mt-1 w-48 rounded-md border bg-white py-1 shadow-lg"><Link href={route('account.favourites')} className="block px-4 py-3 text-sm hover:bg-gray-50 focus:bg-gray-50">My favourites</Link><Link href={route('profile.edit')} className="block px-4 py-3 text-sm hover:bg-gray-50 focus:bg-gray-50">Profile</Link><Link href={route('logout')} method="post" as="button" className="block w-full px-4 py-3 text-left text-sm hover:bg-gray-50 focus:bg-gray-50">Logout</Link></div>}</div>}
+                        {!auth?.user ? <div className="flex items-center gap-3"><Link href={route('login')} className="text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Login</Link><Link href={route('register')} className="text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Register</Link></div> : <div ref={accountMenuRef} className="relative hidden sm:block"><button type="button" onClick={() => setAccountOpen((value) => !value)} aria-expanded={accountOpen} aria-haspopup="menu" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">{auth.user.name}<span className="ml-2" aria-hidden="true">⌄</span></button>{accountOpen && <div role="menu" className="absolute right-0 z-50 mt-1 w-48 rounded-md border bg-white py-1 shadow-lg">{accountLinks.map((item) => <Dropdown.Link key={item.label} href={item.href}>{item.label}</Dropdown.Link>)}<Dropdown.Link href={route('logout')} method="post" as="button">Logout</Dropdown.Link></div>}</div>}
                         <button
                             type="button"
                             className="inline-flex h-11 w-11 items-center justify-center rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 md:hidden"
@@ -111,7 +139,7 @@ export default function PublicLayout({ children }) {
                                 {l.label}
                             </Link>
                         ))}
-                        {!auth?.user ? <><Link href={route('login')} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Login</Link><Link href={route('register')} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Register</Link></> : <div className="border-t py-2"><p className="py-2 text-sm font-semibold">{auth.user.name}</p><Link href={route('account.favourites')} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">My favourites</Link><Link href={route('profile.edit')} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Profile</Link><Link href={route('logout')} method="post" as="button" className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Logout</Link></div>}
+                        {!auth?.user ? <><Link href={route('login')} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Login</Link><Link href={route('register')} className="block py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Register</Link></> : <div className="border-t py-2"><p className="py-2 text-sm font-semibold">{auth.user.name}</p>{accountLinks.map((item) => <ResponsiveNavLink key={item.label} href={item.href}>{item.label}</ResponsiveNavLink>)}<ResponsiveNavLink href={route('logout')} method="post" as="button">Logout</ResponsiveNavLink></div>}
                     </nav>
                 )}
             </header>
@@ -125,7 +153,7 @@ export default function PublicLayout({ children }) {
                     <div className="space-y-2"><p>&copy; {new Date().getFullYear()} {site?.name}</p>{site?.footer_text && <p className="max-w-sm text-gray-600">{site.footer_text}</p>}<nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Footer"><Link href={route('faq')} className="underline focus:outline-none focus:ring-2 focus:ring-indigo-500">FAQ</Link><Link href={route('contact.create')} className="underline focus:outline-none focus:ring-2 focus:ring-indigo-500">Contact</Link>{pages.map((page) => <Link key={page.id} href={route('page.show', page.slug)} className="underline focus:outline-none focus:ring-2 focus:ring-indigo-500">{page.title}</Link>)}</nav><nav className="flex flex-wrap gap-4" aria-label="Social links">{Object.entries(site?.social || {}).filter(([, url]) => url).map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Follow us on ${name}`} className="underline focus:outline-none focus:ring-2 focus:ring-indigo-500">{name === 'x' ? 'X' : name[0].toUpperCase() + name.slice(1)}</a>)}</nav></div>
                     <form onSubmit={submitNewsletter} className="w-full max-w-sm space-y-2">
                         <label htmlFor="newsletter-email" className="font-semibold">Get the latest news</label>
-                        {site?.recaptcha_site_key && <Recaptcha onToken={(token) => newsletter.setData('recaptcha_token', token)} resetSignal={recaptchaReset} />}<div className="flex gap-2"><input id="newsletter-email" type="email" value={newsletter.data.email} onChange={(e) => newsletter.setData('email', e.target.value)} placeholder="name@domain.test" className="min-w-0 flex-1 rounded-md border-gray-300" required /><button type="submit" disabled={newsletter.processing} className="min-h-11 rounded-md bg-indigo-700 px-3 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">Subscribe</button></div>
+                        {site?.recaptcha_site_key && newsletterRecaptchaActive && <Recaptcha onToken={(token) => newsletter.setData('recaptcha_token', token)} resetSignal={recaptchaReset} />}<div className="flex gap-2"><input id="newsletter-email" type="email" value={newsletter.data.email} onFocus={() => setNewsletterRecaptchaActive(true)} onChange={(e) => { setNewsletterRecaptchaActive(true); newsletter.setData('email', e.target.value); }} placeholder="name@domain.test" className="min-w-0 flex-1 rounded-md border-gray-300" required /><button type="submit" disabled={newsletter.processing} className="min-h-11 rounded-md bg-indigo-700 px-3 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">Subscribe</button></div>
                         {(newsletter.errors.email || flash.newsletter) && <p className={newsletter.errors.email ? 'text-red-600' : 'text-green-600'}>{newsletter.errors.email || flash.newsletter}</p>}
                     </form>
                 </div>

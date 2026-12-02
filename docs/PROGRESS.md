@@ -140,3 +140,54 @@
 - Verification: `composer validate --no-check-publish` passed; `./vendor/bin/pint --test` passed; `php artisan test` passed (114 tests, 720 assertions); `npm run build` passed; `php artisan route:list` showed 111 named controller routes with no closures; config cache/clear, view cache, and `php artisan migrate:fresh --seed` passed.
 - Manual verification: configure `.env`, run `php artisan serve` and `npm run dev`, check public/auth/admin pages at 375/768/1024/1440px, exercise seeded content and admin login, and inspect SEO/security responses.
 
+## T31 - Recaptcha lifecycle and React warning cleanup
+
+- Status: complete
+- Reworked the Recaptcha component around a single module-level script promise, safe ready/load/error handling, StrictMode-safe widget cleanup, reset callbacks, and no-throw grecaptcha calls.
+- Made the footer newsletter widget load only after email-field interaction; contact, comment, and registration widgets retain their existing form API and server validation behavior.
+- Replaced camel-case `fetchPriority` DOM attributes with the React 18-safe lowercase `fetchpriority` attribute on eager hero images.
+- Verification: `./vendor/bin/pint`, `php artisan test`, and `npm run build` passed; manually test with empty reCAPTCHA keys and configured Google test keys, then navigate between Inertia pages without a hard refresh.
+
+## T32 - Admin dashboard list props
+
+- Status: complete
+- Dashboard list props now cache plain sequential arrays instead of Eloquent collections, preventing JSON objects from reaching the React dashboard on cache hits.
+- Added Inertia coverage for top articles, recent comments, and recent messages across fresh and cached requests, including non-sequential article IDs; added friendly empty states for dashboard lists.
+- Verification: run `./vendor/bin/pint` and `php artisan test`.
+
+## T31 - Stability fixes (follow-up)
+
+- Status: complete
+- Removed Laravel Boost and its generated MCP/agent artifacts to stop development browser-log posts from flooding the single-threaded server.
+- Revalidated sequential cached dashboard props and empty states, hardened the singleton reCAPTCHA lifecycle, and confirmed React 18 image priority attributes remain lowercase.
+- Verification: run `php artisan optimize:clear`, `php artisan route:list`, `./vendor/bin/pint`, `php artisan test`, and `npm run build`.
+
+## T33 - Settings-backed site title and favicon
+
+- Status: complete
+- Seeded a non-framework site name (`News Portal`), tagline, and description; shared site props and first-response titles now use settings with the configured app-name fallback, including admin title formatting.
+- Added validated public-disk favicon upload, replacement/removal cleanup, neutral newspaper SVG fallback, settings-page controls, and neutral auth/application branding; removed the empty Laravel favicon and visible framework-name fallbacks.
+- Added coverage for shared identity, fallback behavior, favicon rendering/upload lifecycle/validation, and public/auth/admin HTML branding.
+- Verification: `./vendor/bin/pint`, `php artisan test`, and `npm run build` passed; run `php artisan migrate:fresh --seed` and inspect `/`, `/login`, and `/admin` in the browser.
+
+## T33 - Remove default framework branding
+
+- Status: complete
+- The first-response title now prefers the T28 server SEO title and otherwise uses the settings site name, with `/favicon.svg` as the explicit neutral fallback; `.env.example` and seeded identity use `News Portal`.
+- Removed the unused Breeze `ApplicationLogo`, replaced auth layout logos with the shared site-name text link, and confirmed no user-visible Laravel branding remains in React, Blade, or public assets.
+ - Verification: run `./vendor/bin/pint`, `php artisan test`, and `npm run build`; inspect the initial HTML and navigate between public/auth/admin pages.
+
+## T36 - Local-safe security headers
+
+- Status: complete
+- HSTS and CSP upgrade-insecure-requests are now emitted only for secure production requests; local HTTP keeps the existing nonce and all other CSP sources without HTTPS upgrades.
+- Set the example local URL to http://127.0.0.1:8000 and added plain-local and secure-production header coverage.
+- Verification: run `./vendor/bin/pint`, `php artisan test`, and `npm run build`; inspect headers with `php artisan serve` locally and HTTPS production configuration.
+
+## T34 - Admin panel link in public user menu
+
+- Status: complete
+- Shared the non-sensitive `auth.user.is_admin` boolean on authenticated public pages, added the admin-first item to desktop and mobile public menus, and retained server-side admin middleware protection.
+- Added menu close handling for outside clicks, Escape, and Inertia navigation; the admin layout exposes a visible View site link.
+- Verification: run `./vendor/bin/pint`, `php artisan test`, and `npm run build`; manually check admin, normal-user, and guest menus at 375px and desktop widths.
+

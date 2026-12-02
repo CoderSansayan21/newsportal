@@ -3,7 +3,14 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ $title }} | {{ config('app.name') }}</title>
+        @php
+            $siteName = config('app.name');
+            try {
+                $siteName = app(\App\Services\SettingService::class)->site()['name'] ?: $siteName;
+            } catch (\Throwable) {
+            }
+        @endphp
+        <title>{{ $title }} | {{ $siteName }}</title>
     </head>
     <body style="margin:0;background:#f9fafb;color:#111827;font-family:ui-sans-serif,system-ui,sans-serif">
         <main style="display:grid;min-height:100vh;place-items:center;padding:1.5rem;text-align:center">

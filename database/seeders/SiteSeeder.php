@@ -12,9 +12,9 @@ class SiteSeeder extends Seeder
     public function run(): void
     {
         $settings = [
-            'site_name' => config('site.name'),
-            'site_tagline' => config('site.tagline'),
-            'site_description' => config('site.description'),
+            'site_name' => 'News Portal',
+            'site_tagline' => 'Clear news for every day.',
+            'site_description' => 'A trusted source for timely local and global news.',
             'contact_email' => config('site.contact_email'),
             'contact_phone' => config('site.contact_phone'),
             'contact_address' => config('site.contact_address'),
@@ -25,6 +25,7 @@ class SiteSeeder extends Seeder
             'google_analytics_id' => '',
             'recaptcha_site_key' => '',
             'footer_text' => '',
+            'favicon' => '',
         ];
 
         foreach ($settings as $key => $value) {

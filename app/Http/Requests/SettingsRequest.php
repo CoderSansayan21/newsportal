@@ -16,7 +16,7 @@ class SettingsRequest extends FormRequest
     {
         $rules = [];
 
-        foreach (SettingService::KEYS as $key) {
+        foreach (array_diff(SettingService::KEYS, ['favicon']) as $key) {
             $rules[$key] = ['nullable', 'string', 'max:1000'];
         }
 
@@ -26,6 +26,8 @@ class SettingsRequest extends FormRequest
 
         $rules['contact_email'] = ['nullable', 'email:rfc', 'max:255'];
         $rules['google_analytics_id'] = ['nullable', 'regex:/^(G-|UA-)[A-Za-z0-9-]+$/', 'max:100'];
+        $rules['favicon'] = ['nullable', 'file', 'mimes:png,ico,webp', 'mimetypes:image/png,image/x-icon,image/vnd.microsoft.icon,image/webp', 'max:1024'];
+        $rules['remove_favicon'] = ['sometimes', 'boolean'];
 
         return $rules;
     }

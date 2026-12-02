@@ -23,7 +23,7 @@ export default function ArticleCard({ article, variant = 'default' }) {
                         className="aspect-[16/9] w-full object-cover"
                         width="1200"
                         height="675"
-                        fetchPriority="high"
+                        fetchpriority="high"
                         decoding="async"
                     />
                 ) : (

@@ -15,10 +15,11 @@ class SeoService
     {
         $site = $this->settings->site();
         $adminOrAuth = $request->is('admin', 'admin/*') || $request->is('login', 'register', 'password/*', 'verification/*', 'dashboard', 'profile', 'account/*');
+        $title = $adminOrAuth ? $this->defaultTitle($request, $site['name']) : $site['name'].' | '.($site['tagline'] ?: $site['description']);
 
         return $this->make(
             $request,
-            $adminOrAuth ? $site['name'] : $site['name'].' | '.($site['tagline'] ?: $site['description']),
+            $title,
             $site['description'],
             ['robots' => $adminOrAuth ? 'noindex,nofollow' : 'index,follow'],
         );
@@ -50,7 +51,7 @@ class SeoService
     {
         $site = $this->settings->site();
         $description = $this->description($article->excerpt ?: $article->body);
-        $image = $article->image_url ?: asset('favicon.ico');
+        $image = $article->image_url ?: asset('favicon.svg');
         $articleUrl = route('news.show', $article->slug);
 
         return $this->make($request, $article->title, $description, [
@@ -112,7 +113,8 @@ class SeoService
         }
 
         $title = Str::limit(trim($title), 120, '');
-        if ($title !== $site['name'] && ! str_starts_with($title, $site['name'].' | ')) {
+        $hasSiteName = $title === $site['name'] || str_starts_with($title, $site['name'].' | ') || str_ends_with($title, ' | '.$site['name']);
+        if (! $hasSiteName) {
             $title .= ' | '.$site['name'];
         }
 
@@ -122,7 +124,7 @@ class SeoService
             'canonical' => $canonical,
             'robots' => $options['robots'] ?? 'index,follow',
             'type' => $options['type'] ?? 'website',
-            'image' => $options['image'] ?? asset('favicon.ico'),
+            'image' => $options['image'] ?? asset('favicon.svg'),
             'site_name' => $site['name'],
             'twitter_card' => 'summary_large_image',
             'published_time' => $options['published_time'] ?? null,
@@ -130,5 +132,44 @@ class SeoService
             'author' => $options['author'] ?? null,
             'json_ld' => $options['json_ld'] ?? [],
         ];
+    }
+
+    private function defaultTitle(Request $request, string $siteName): string
+    {
+        $routeName = (string) $request->route()?->getName();
+        $authTitles = [
+            'login' => 'Log in',
+            'register' => 'Register',
+            'password.request' => 'Forgot Password',
+            'password.reset' => 'Reset Password',
+            'password.confirm' => 'Confirm Password',
+            'verification.notice' => 'Email Verification',
+            'profile.edit' => 'Profile',
+            'account.favourites' => 'My favourites',
+        ];
+
+        if (isset($authTitles[$routeName])) {
+            return $authTitles[$routeName].' | '.$siteName;
+        }
+
+        if (str_starts_with($routeName, 'admin.')) {
+            if ($routeName === 'admin.dashboard') {
+                return 'Dashboard | Admin | '.$siteName;
+            }
+
+            $parts = explode('.', $routeName);
+            $resource = Str::headline($parts[1] ?? 'Admin');
+            $action = $parts[2] ?? 'index';
+            $page = match ($action) {
+                'create' => 'New '.$resource,
+                'edit' => 'Edit '.$resource,
+                'show' => $resource,
+                default => $resource,
+            };
+
+            return $page.' | Admin | '.$siteName;
+        }
+
+        return $siteName;
     }
 }

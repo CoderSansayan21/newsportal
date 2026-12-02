@@ -6,21 +6,27 @@
 
         @php($seo = $page['props']['seo'] ?? [])
         @php($site = $page['props']['site'] ?? [])
+        @php($siteName = trim((string) ($site['name'] ?? '')) ?: config('app.name'))
         @php($cspNonce = request()->attributes->get('csp_nonce'))
-        <title inertia>{{ $seo['title'] ?? (($site['name'] ?? config('app.name', 'Laravel')).' | '.($site['description'] ?? '')) }}</title>
+        <title inertia>{{ $seo['title'] ?? $siteName }}</title>
+        @if(!empty($site['favicon']))
+            <link rel="icon" href="{{ $site['favicon'] }}">
+        @else
+            <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        @endif
         <meta name="description" content="{{ $seo['description'] ?? ($site['description'] ?? '') }}">
         <link rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}">
         <meta name="robots" content="{{ $seo['robots'] ?? 'index,follow' }}">
         <meta property="og:type" content="{{ $seo['type'] ?? 'website' }}">
-        <meta property="og:title" content="{{ $seo['title'] ?? ($site['name'] ?? config('app.name')) }}">
+        <meta property="og:title" content="{{ $seo['title'] ?? $siteName }}">
         <meta property="og:description" content="{{ $seo['description'] ?? ($site['description'] ?? '') }}">
-        <meta property="og:image" content="{{ $seo['image'] ?? asset('favicon.ico') }}">
-        <meta property="og:site_name" content="{{ $seo['site_name'] ?? ($site['name'] ?? config('app.name')) }}">
+        <meta property="og:image" content="{{ $seo['image'] ?? asset('favicon.svg') }}">
+        <meta property="og:site_name" content="{{ $seo['site_name'] ?? $siteName }}">
         <meta name="twitter:card" content="{{ $seo['twitter_card'] ?? 'summary_large_image' }}">
         @if(!empty($seo['published_time']))<meta property="article:published_time" content="{{ $seo['published_time'] }}">@endif
         @if(!empty($seo['section']))<meta property="article:section" content="{{ $seo['section'] }}">@endif
         @if(!empty($seo['author']))<meta property="article:author" content="{{ $seo['author'] }}">@endif
-        <link rel="alternate" type="application/rss+xml" title="{{ ($site['name'] ?? config('app.name')).' RSS feed' }}" href="{{ route('feed') }}">
+        <link rel="alternate" type="application/rss+xml" title="{{ $siteName.' RSS feed' }}" href="{{ route('feed') }}">
         @foreach($seo['json_ld'] ?? [] as $schema)
             <script nonce="{{ $cspNonce }}" type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
         @endforeach
