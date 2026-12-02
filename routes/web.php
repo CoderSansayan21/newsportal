@@ -19,6 +19,7 @@ use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\ArticleController as PublicArticleController;
+use App\Http\Controllers\Public\CategoryIndexController;
 use App\Http\Controllers\Public\CommentController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\FaqController;
@@ -46,6 +47,7 @@ Route::get('/breaking', [ListingController::class, 'breaking'])->name('breaking'
 Route::get('/trending', [ListingController::class, 'trending'])->name('trending');
 Route::get('/videos', VideoIndexController::class)->name('videos.index');
 Route::get('/gallery', GalleryIndexController::class)->name('gallery.index');
+Route::get('/categories', CategoryIndexController::class)->name('categories.index');
 Route::get('/search', SearchController::class)->middleware('throttle:search')->name('search');
 Route::get('/page/{page:slug}', [PageController::class, 'show'])->name('page.show');
 Route::get('/faq', FaqController::class)->name('faq');

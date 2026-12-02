@@ -204,3 +204,9 @@
 - Added CSP permission for `i.ytimg.com`; existing `youtube-nocookie.com` frame permission remains scoped to the required host.
 - Verification: `./vendor/bin/pint`, `php artisan test`, and `npm run build`; manually check `/videos`, `/gallery`, home media section, article media, pagination, lightbox keyboard controls, and responsive widths 375/768/1024/1440px.
 
+## T33 - Final polish and public categories
+- Confirmed the prior branding cleanup is complete: settings/SEO-driven titles, neutral SVG favicon, News Portal example app name, no Breeze user-facing leftovers, and no hardcoded Laravel branding in resources.
+- Confirmed the prior admin-panel menu implementation is complete for desktop/mobile menus, privacy-safe `is_admin` sharing, route-change/outside/Escape closing, View site, and admin protection.
+- Added public `/categories` with active categories, descriptions, published-only aggregate article counts including zero-count categories, empty state, SEO, navigation/footer links, and sitemap coverage.
+- Verification: focused branding/admin/categories tests passed (16 tests, 214 assertions); run `./vendor/bin/pint`, `php artisan test`, and `npm run build`; manually check `/categories` at 375/768/1024/1440px.
+

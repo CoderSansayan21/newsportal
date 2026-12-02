@@ -20,6 +20,25 @@ class CategoryService
         return Category::query()->withCount('articles')->when($search, fn ($q) => $q->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))->orderBy('name')->paginate(15)->withQueryString();
     }
 
+    /** @return array<int, array<string, mixed>> */
+    public function publicIndex(): array
+    {
+        return Category::query()
+            ->active()
+            ->withCount(['articles as published_articles_count' => fn ($query) => $query->published()])
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug', 'description'])
+            ->map(fn (Category $category): array => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'description' => $category->description,
+                'published_articles_count' => (int) $category->published_articles_count,
+            ])
+            ->values()
+            ->all();
+    }
+
     public function create(array $data): Category
     {
         return $this->write(fn () => Category::create(['name' => trim($data['name']), 'slug' => $this->slugs->make($data['name'], Category::class, 'category'), 'description' => $data['description'] ?? null, 'is_active' => (bool) ($data['is_active'] ?? true)]));

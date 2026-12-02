@@ -21,6 +21,7 @@ class SitemapService
                 ['loc' => route('trending'), 'lastmod' => now()],
                 ['loc' => route('videos.index'), 'lastmod' => now()],
                 ['loc' => route('gallery.index'), 'lastmod' => now()],
+                ['loc' => route('categories.index'), 'lastmod' => now()],
                 ['loc' => route('faq'), 'lastmod' => now()],
                 ['loc' => route('contact.create'), 'lastmod' => now()],
             ]);
